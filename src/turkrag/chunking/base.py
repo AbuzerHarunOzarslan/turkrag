@@ -1,0 +1,139 @@
+"""Chunker interface, the :class:`Chunk` data type and the chunker registry."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from turkrag._registry import Registry
+from turkrag.text.sentences import SentenceSplitter
+
+__all__ = ["Chunk", "Chunker", "chunkers", "get_chunker", "register_chunker"]
+
+Span = tuple[int, int]
+
+
+@dataclass(frozen=True)
+class Chunk:
+    """A piece of a document.
+
+    Attributes:
+        text: Chunk text, an exact slice of the source: ``source[start:end]``.
+        start: Start character offset in the source text.
+        end: End character offset (exclusive) in the source text.
+        index: Position of the chunk in the output list.
+        metadata: Extra information, e.g. the number of sentences.
+    """
+
+    text: str
+    start: int
+    end: int
+    index: int
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def __str__(self) -> str:
+        return self.text
+
+    def __len__(self) -> int:
+        return len(self.text)
+
+
+class Chunker(ABC):
+    """Base class for all chunkers.
+
+    Subclasses implement :meth:`chunk`. Every chunker in TürkRAG keeps sentences
+    intact: a chunk boundary always falls between two sentences.
+
+    Args:
+        splitter: Sentence splitter. Defaults to a :class:`SentenceSplitter`
+            with the bundled Turkish abbreviation dictionary.
+    """
+
+    def __init__(self, splitter: SentenceSplitter | None = None) -> None:
+        self.splitter = splitter if splitter is not None else SentenceSplitter()
+
+    @abstractmethod
+    def chunk(self, text: str) -> list[Chunk]:
+        """Split ``text`` into chunks with offsets and metadata.
+
+        Args:
+            text: Source document.
+
+        Returns:
+            Chunks in document order.
+        """
+
+    def split(self, text: str) -> list[str]:
+        """Split ``text`` into chunk strings.
+
+        Args:
+            text: Source document.
+
+        Returns:
+            Chunk texts in document order.
+        """
+        return [c.text for c in self.chunk(text)]
+
+    def split_many(self, texts: Iterable[str]) -> list[str]:
+        """Split several documents and concatenate the chunk strings.
+
+        Args:
+            texts: Source documents.
+
+        Returns:
+            All chunk texts, document by document.
+        """
+        return [piece for text in texts for piece in self.split(text)]
+
+    # ------------------------------------------------------------ helpers
+
+    @staticmethod
+    def _make_chunks(text: str, groups: Sequence[Sequence[Span]], name: str) -> list[Chunk]:
+        """Turn groups of sentence spans into :class:`Chunk` objects."""
+        chunks = []
+        for i, spans in enumerate(groups):
+            start, end = spans[0][0], spans[-1][1]
+            chunks.append(
+                Chunk(
+                    text=text[start:end],
+                    start=start,
+                    end=end,
+                    index=i,
+                    metadata={"chunker": name, "n_sentences": len(spans)},
+                )
+            )
+        return chunks
+
+
+chunkers: Registry[Chunker] = Registry("chunker")
+register_chunker = chunkers.register
+
+
+def get_chunker(name: str, **kwargs: Any) -> Chunker:
+    """Create a registered chunker by name.
+
+    Args:
+        name: ``"sentence"``, ``"paragraph"``, ``"window"`` or any name
+            registered with :func:`register_chunker`.
+        **kwargs: Constructor arguments.
+
+    Returns:
+        A chunker instance.
+
+    Example:
+        >>> get_chunker("sentence", max_chars=200).split("Dr. Ali geldi. Gitti.")
+        ['Dr. Ali geldi. Gitti.']
+    """
+    return chunkers.create(name, **kwargs)
+
+
+def _check_positive(name: str, value: int) -> None:
+    if value <= 0:
+        raise ValueError(f"{name} must be positive, got {value}")
+
+
+def _check_non_negative(name: str, value: int) -> None:
+    if value < 0:
+        raise ValueError(f"{name} must be >= 0, got {value}")
