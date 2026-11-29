@@ -27,8 +27,24 @@ markdown_extensions:
   - admonition
   - pymdownx.superfences
   - pymdownx.highlight
+  - tables
   - toc: { permalink: true }
 nav:
   - Ana sayfa: index.md
+  - Hızlı başlangıç: quickstart.md
+  - Kılavuz:
+      - Metin işleme: guide/text.md
+      - Parçalama: guide/chunking.md
+      - Kök bulma: guide/stemming.md
+      - Arama: guide/retrieval.md
+      - LangChain ve LlamaIndex: guide/langchain.md
+      - Benchmark: guide/benchmark.md
   - API:
       - turkrag.text: api/text.md
+      - turkrag.chunking: api/chunking.md
+      - turkrag.stem: api/stem.md
+      - turkrag.retrieval: api/retrieval.md
+      - turkrag.integrations: api/integrations.md
+      - turkrag.bench: api/bench.md
+  - Katkı:
+      - İlk katkı için uygun işler: good-first-issues.md
