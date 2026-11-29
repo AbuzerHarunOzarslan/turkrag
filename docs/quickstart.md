@@ -80,6 +80,7 @@ for r in sonuclar:
 
 ## Sonraki Adımlar
 
+- [Örnek notebook](https://github.com/AbuzerHarunOzarslan/turkrag/blob/main/examples/quickstart.ipynb) — tüm parçalar tek yerde, TurHistQuAD üzerinde küçük bir ölçümle
 - [Parçalama (chunking)](guide/chunking.md) — `SentenceChunker`, `ParagraphChunker`, `WindowChunker` ve özel chunker yazımı
 - [Kök bulma](guide/stemming.md) — Snowball, Zemberek, Prefix ve Identity stemmer
 - [Arama](guide/retrieval.md) — BM25, vektör arama, RRF ile hibrit arama
