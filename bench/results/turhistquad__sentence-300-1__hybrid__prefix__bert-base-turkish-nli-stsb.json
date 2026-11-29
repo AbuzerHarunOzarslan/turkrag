@@ -1,0 +1,24 @@
+{
+  "dataset": "turhistquad",
+  "chunker": "sentence-300-1",
+  "retriever": "hybrid",
+  "stemmer": "prefix",
+  "model": "bert-base-turkish-nli-stsb",
+  "metrics": {
+    "recall@5": 0.5103,
+    "recall@10": 0.5586,
+    "mrr@10": 0.7509,
+    "ndcg@10": 0.5335
+  },
+  "index_seconds": 52.885,
+  "query_ms_mean": 57.09,
+  "query_ms_p95": 66.49,
+  "n_chunks": 1837,
+  "n_queries": 1024,
+  "environment": {
+    "turkrag": "0.1.0.dev0",
+    "python": "3.12.10",
+    "platform": "Windows AMD64"
+  },
+  "created_at": "2026-11-29T22:08:32Z"
+}

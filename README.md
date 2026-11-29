@@ -47,6 +47,18 @@ retriever = HybridRetriever.from_texts(
 sonuclar = retriever.search("Türkiye'nin en uzun nehri hangisidir?", k=5)
 ```
 
+### İlk sonuçlar / First results
+
+TurHistQuAD (1.024 soru), belge düzeyinde nDCG@10, CPU. Tamamı: [LEADERBOARD](bench/LEADERBOARD.md).
+
+| Yöntem / Method | En iyi yapılandırma / Best config | nDCG@10 |
+|---|---|---:|
+| hybrid (RRF) | zemberek + multilingual-e5-base, window-2-1 | **0.573** |
+| hybrid (RRF) | prefix + multilingual-e5-small, window-2-1 | 0.567 |
+| vector | multilingual-e5-base, sentence-300-0 | 0.564 |
+| bm25 | zemberek, sentence-300-1 | 0.553 |
+| bm25 | kök bulmasız / no stemming, sentence-300-1 | 0.523 |
+
 ### Katkı
 
 İlk katkını 15 dakikada yapabilirsin: [CONTRIBUTING.md](CONTRIBUTING.md) ·

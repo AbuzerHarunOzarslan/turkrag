@@ -1,0 +1,24 @@
+{
+  "dataset": "turhistquad",
+  "chunker": "window-2-1",
+  "retriever": "hybrid",
+  "stemmer": "snowball",
+  "model": "bert-base-turkish-nli-stsb",
+  "metrics": {
+    "recall@5": 0.5107,
+    "recall@10": 0.5586,
+    "mrr@10": 0.7483,
+    "ndcg@10": 0.5317
+  },
+  "index_seconds": 61.295,
+  "query_ms_mean": 58.39,
+  "query_ms_p95": 72.16,
+  "n_chunks": 2034,
+  "n_queries": 1024,
+  "environment": {
+    "turkrag": "0.1.0.dev0",
+    "python": "3.12.10",
+    "platform": "Windows AMD64"
+  },
+  "created_at": "2026-11-29T22:29:16Z"
+}

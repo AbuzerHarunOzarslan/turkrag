@@ -1,0 +1,24 @@
+{
+  "dataset": "turhistquad",
+  "chunker": "none",
+  "retriever": "hybrid",
+  "stemmer": "zemberek",
+  "model": "multilingual-e5-base",
+  "metrics": {
+    "recall@5": 0.4995,
+    "recall@10": 0.5615,
+    "mrr@10": 0.6908,
+    "ndcg@10": 0.5075
+  },
+  "index_seconds": 64.66,
+  "query_ms_mean": 67.48,
+  "query_ms_p95": 87.29,
+  "n_chunks": 1213,
+  "n_queries": 1024,
+  "environment": {
+    "turkrag": "0.1.0.dev0",
+    "python": "3.12.10",
+    "platform": "Windows AMD64"
+  },
+  "created_at": "2026-11-29T21:40:50Z"
+}
