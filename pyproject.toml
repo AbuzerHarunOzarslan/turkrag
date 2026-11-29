@@ -35,7 +35,8 @@ dependencies = [
 
 [project.optional-dependencies]
 vector = ["sentence-transformers>=2.7"]
-zemberek = ["zemberek-python>=0.2.3"]
+# zemberek-python 0.2.3 imports pkg_resources, which newer setuptools no longer ships.
+zemberek = ["zemberek-python>=0.2.3", "setuptools>=65,<81"]
 langchain = ["langchain-core>=0.2"]
 llamaindex = ["llama-index-core>=0.10"]
 bench = [
@@ -88,7 +89,7 @@ select = [
 ignore = [
     "D105", "D107",          # magic methods / __init__ docstrings
     "D203", "D213",          # conflicting docstring styles (use D211 + D212)
-    "PLR0913",               # many args are fine for config-like constructors
+    "PLR0913", "PLR0917",    # many args are fine for config-like constructors
     "PLR2004",               # magic values in comparisons
     "RUF001", "RUF002", "RUF003",  # Turkish characters are intentional
 ]
@@ -103,7 +104,8 @@ convention = "google"
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
-python_version = "3.10"
+# numpy>=2.5 stubs use PEP 695 syntax; 3.10 compatibility is enforced by ruff (target py310) and CI.
+python_version = "3.12"
 strict = true
 files = ["src/turkrag"]
 warn_unused_ignores = true
@@ -119,6 +121,10 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:zemberek.*",
+    "ignore:pkg_resources is deprecated:UserWarning",
+]
 markers = [
     "slow: downloads models or datasets (deselect with -m 'not slow')",
 ]

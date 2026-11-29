@@ -5,5 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `turkrag.stem`: `Stemmer` interface and registry with Snowball (default), prefix (F5), Zemberek (optional) and identity stemmers.
+- `turkrag.retrieval.BM25Retriever`: stem-aware BM25 (Okapi with Lucene IDF, BM25L, BM25+), stopwords, chunk metadata.
 - `turkrag.chunking`: `SentenceChunker`, `ParagraphChunker`, `WindowChunker` with exact character offsets; chunker registry.
 - `turkrag.text`: Turkish casing, normalization, tokenization, abbreviation dictionary and sentence splitter.
