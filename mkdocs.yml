@@ -1,0 +1,34 @@
+site_name: TürkRAG
+site_description: Turkish-aware chunking, stemming and retrieval for RAG pipelines
+site_url: https://abuzerharunozarslan.github.io/turkrag/
+repo_url: https://github.com/AbuzerHarunOzarslan/turkrag
+repo_name: AbuzerHarunOzarslan/turkrag
+theme:
+  name: material
+  language: tr
+  features:
+    - content.code.copy
+    - navigation.sections
+  palette:
+    - scheme: default
+      toggle: { icon: material/weather-night, name: Koyu tema }
+    - scheme: slate
+      toggle: { icon: material/weather-sunny, name: Açık tema }
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_source: false
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - toc: { permalink: true }
+nav:
+  - Ana sayfa: index.md
+  - API:
+      - turkrag.text: api/text.md
