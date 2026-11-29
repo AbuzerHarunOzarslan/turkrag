@@ -41,7 +41,8 @@ langchain = ["langchain-core>=0.3", "langchain-text-splitters>=0.3"]
 llamaindex = ["llama-index-core>=0.10"]
 bench = [
     "turkrag[vector]",
-    "datasets>=2.18",
+    "huggingface-hub>=0.23",
+    "pyarrow>=14",
     "pyyaml>=6.0",
 ]
 all = ["turkrag[vector,zemberek,langchain,llamaindex,bench]"]
@@ -64,6 +65,7 @@ dev = [
     "mypy>=1.10",
     "pre-commit>=3.7",
     "types-PyYAML>=6.0",
+    "pyyaml>=6.0",  # bench config tests run in the core CI job
 ]
 docs = [
     "mkdocs-material>=9.5",
@@ -116,7 +118,7 @@ ignore_missing_imports = true
 
 # Huge ML stacks: do not type-check their internals (and keep mypy fast).
 [[tool.mypy.overrides]]
-module = ["sentence_transformers.*", "torch.*", "transformers.*", "datasets.*"]
+module = ["sentence_transformers.*", "torch.*", "transformers.*", "pyarrow.*", "huggingface_hub.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

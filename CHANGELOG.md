@@ -11,3 +11,4 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `turkrag.text`: Turkish casing, normalization, tokenization, abbreviation dictionary and sentence splitter.
 - `VectorRetriever` (sentence-transformers or any `Embedder`, automatic E5/BGE/Nomic prefixes), `HybridRetriever` and `reciprocal_rank_fusion`.
 - `turkrag.integrations`: LangChain `TurkishTextSplitter` / `TurkRAGRetriever`, LlamaIndex `TurkishNodeParser`.
+- `turkrag-bench` CLI (`run`, `leaderboard`, `list`): chunker × stemmer × retriever × model grid, Recall@5/10, MRR@10, nDCG@10, index time and query latency; YAML model cards; TurHistQuadRetrieval loader (MIT).
