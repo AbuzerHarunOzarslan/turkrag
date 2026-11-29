@@ -1,0 +1,6 @@
+name: paraphrase-multilingual-minilm
+model_id: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+query_prefix: ""
+document_prefix: ""
+license: Apache-2.0
+params_millions: 118

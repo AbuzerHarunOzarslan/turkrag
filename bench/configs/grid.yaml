@@ -1,0 +1,17 @@
+# turkrag-bench experiment grid.
+# Every embedding model is one YAML file in models/ (see models/README.md).
+datasets: [turhistquad]
+
+chunkers:
+  - name: none                # index each corpus document as-is (baseline)
+  - name: sentence
+    params: {max_chars: 300, overlap_sentences: 0}
+  - name: sentence
+    params: {max_chars: 300, overlap_sentences: 1}
+  - name: window
+    params: {window_sentences: 2, overlap_sentences: 1}
+
+stemmers: [none, prefix, snowball, zemberek]
+retrievers: [bm25, vector, hybrid]
+k: 10
+models_dir: models

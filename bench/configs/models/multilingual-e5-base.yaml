@@ -1,0 +1,6 @@
+name: multilingual-e5-base
+model_id: intfloat/multilingual-e5-base
+query_prefix: "query: "
+document_prefix: "passage: "
+license: MIT
+params_millions: 278

@@ -1,0 +1,6 @@
+name: multilingual-e5-small
+model_id: intfloat/multilingual-e5-small
+query_prefix: "query: "
+document_prefix: "passage: "
+license: MIT
+params_millions: 118

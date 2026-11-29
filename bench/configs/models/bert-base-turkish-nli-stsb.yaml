@@ -1,0 +1,7 @@
+name: bert-base-turkish-nli-stsb
+model_id: emrecan/bert-base-turkish-cased-mean-nli-stsb-tr
+query_prefix: ""
+document_prefix: ""
+license: Apache-2.0
+params_millions: 111
+notes: Turkish BERT fine-tuned on Turkish NLI + STS-B (symmetric similarity model).
