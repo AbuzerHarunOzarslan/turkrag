@@ -147,5 +147,5 @@ def write_leaderboard(results_dir: Path, output: Path, models: Iterable[ModelSpe
     """
     text = render_leaderboard(load_results(results_dir), models)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(text, encoding="utf-8")
+    output.write_text(text, encoding="utf-8", newline="\n")
     return output

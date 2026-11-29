@@ -158,7 +158,9 @@ def write_result(result: RunResult, output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f"{result.key}.json"
     path.write_text(
-        json.dumps(asdict(result), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(asdict(result), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     return path
 
