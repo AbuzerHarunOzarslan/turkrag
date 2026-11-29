@@ -5,4 +5,5 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `turkrag.chunking`: `SentenceChunker`, `ParagraphChunker`, `WindowChunker` with exact character offsets; chunker registry.
 - `turkrag.text`: Turkish casing, normalization, tokenization, abbreviation dictionary and sentence splitter.

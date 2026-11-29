@@ -18,6 +18,9 @@ Türkçe RAG için açık kaynak Python kütüphanesi + benchmark. Plan: 6 faz (
 ## Tuzaklar
 - Write aracı `\uXXXX` kaçışlarını gerçek karakterlere çeviriyor → görünmez karakterler kaynakta kalıyor. Yazdıktan sonra kontrol et (ruff PLE2515 bir kısmını yakalar).
 - Git Bash heredoc'larında uzun/çok tırnaklı içerik bozulabiliyor; test dosyalarını Write ile yaz.
+- ruff `--unsafe-fixes` backslash içeren docstring'i `r"""` yapıyor → doctest içindeki `\n` bozulur; docstring örneklerinde tek `
+` kullan.
 
 ## Yapılanlar
 - 2026-11-29: Faz 1 — iskelet, CI/release, topluluk dosyaları, turkrag.text (+89 test).
+- 2026-11-29: Faz 2 — turkrag.chunking (Sentence/Paragraph/Window, `_packing.pack`, `_registry.Registry`).
