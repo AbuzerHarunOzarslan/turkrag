@@ -30,7 +30,7 @@ def lower_tr(text: str) -> str:
     Returns:
         The lowercased text, where ``I`` becomes ``ı`` and ``İ`` becomes ``i``.
 
-    Example:
+    Examples:
         >>> lower_tr("IŞIK İSTANBUL")
         'ışık istanbul'
     """
@@ -48,7 +48,7 @@ def upper_tr(text: str) -> str:
     Returns:
         The uppercased text, where ``i`` becomes ``İ`` and ``ı`` becomes ``I``.
 
-    Example:
+    Examples:
         >>> upper_tr("ışık istanbul")
         'IŞIK İSTANBUL'
     """
@@ -64,7 +64,7 @@ def capitalize_tr(text: str) -> str:
     Returns:
         The capitalized text.
 
-    Example:
+    Examples:
         >>> capitalize_tr("iSTANBUL")
         'İstanbul'
     """

@@ -36,7 +36,7 @@ def tokenize(
     Returns:
         List of tokens. Punctuation is discarded.
 
-    Example:
+    Examples:
         >>> tokenize("Türkiye'nin en uzun nehri Kızılırmak'tır.")
         ['türkiye', 'en', 'uzun', 'nehri', 'kızılırmak']
     """

@@ -92,7 +92,7 @@ def normalize(
     Returns:
         The normalized text.
 
-    Example:
+    Examples:
         >>> normalize("Hâlâ  “kâr”  ediyor.", strip_circumflex=True)
         'Hala "kar" ediyor.'
     """
@@ -125,7 +125,7 @@ def search_key(text: str) -> str:
     Returns:
         The search key.
 
-    Example:
+    Examples:
         >>> search_key("  KÂR\nİSTANBUL’da ")
         "kar istanbul'da"
     """

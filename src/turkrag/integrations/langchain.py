@@ -2,7 +2,7 @@
 
 Requires ``pip install "turkrag[langchain]"``.
 
-Example:
+Examples:
     >>> from turkrag.integrations.langchain import TurkishTextSplitter, TurkRAGRetriever
     >>> docs = TurkishTextSplitter(max_chars=40).create_documents(
     ...     ["Dr. Ali kitap okudu. Ayşe parka gitti. Hava güzeldi."]

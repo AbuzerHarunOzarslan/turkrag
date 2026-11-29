@@ -24,7 +24,7 @@ def recall_at_k(ranked: Sequence[str], relevant: Mapping[str, int], k: int) -> f
     Returns:
         Recall in ``[0, 1]`` (0 when there is no relevant document).
 
-    Example:
+    Examples:
         >>> recall_at_k(["a", "b", "c"], {"b": 1, "z": 1}, k=2)
         0.5
     """
@@ -45,7 +45,7 @@ def mrr_at_k(ranked: Sequence[str], relevant: Mapping[str, int], k: int) -> floa
     Returns:
         ``1 / rank`` of the first hit, or 0.
 
-    Example:
+    Examples:
         >>> mrr_at_k(["a", "b", "c"], {"c": 1}, k=10)
         0.3333333333333333
     """
@@ -66,7 +66,7 @@ def ndcg_at_k(ranked: Sequence[str], relevant: Mapping[str, int], k: int) -> flo
     Returns:
         nDCG in ``[0, 1]``.
 
-    Example:
+    Examples:
         >>> ndcg_at_k(["a", "b"], {"a": 1}, k=10)
         1.0
     """

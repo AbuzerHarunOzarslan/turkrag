@@ -11,7 +11,7 @@ __all__ = ["IdentityStemmer", "PrefixStemmer"]
 class IdentityStemmer(Stemmer):
     """Return words unchanged. Useful as a benchmark baseline.
 
-    Example:
+    Examples:
         >>> IdentityStemmer()("kitaplarımızdan")
         'kitaplarımızdan'
     """
@@ -41,7 +41,7 @@ class PrefixStemmer(Stemmer):
     Args:
         length: Number of characters to keep.
 
-    Example:
+    Examples:
         >>> PrefixStemmer(length=5)("kitaplarımızdan")
         'kitap'
     """

@@ -30,7 +30,7 @@ class WindowChunker(Chunker):
         max_chars: Optional maximum chunk length in characters.
         splitter: Custom sentence splitter.
 
-    Example:
+    Examples:
         >>> text = "Bir. İki. Üç. Dört."
         >>> WindowChunker(window_sentences=2, overlap_sentences=1).split(text)
         ['Bir. İki.', 'İki. Üç.', 'Üç. Dört.']

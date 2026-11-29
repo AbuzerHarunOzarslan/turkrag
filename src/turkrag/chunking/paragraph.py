@@ -33,7 +33,7 @@ class ParagraphChunker(Chunker):
             the start of the next one (only if they fit within ``max_chars``).
         splitter: Custom sentence splitter.
 
-    Example:
+    Examples:
         >>> text = "Birinci paragraf. İki cümle.\n\nİkinci paragraf."
         >>> ParagraphChunker(max_chars=30).split(text)
         ['Birinci paragraf. İki cümle.', 'İkinci paragraf.']

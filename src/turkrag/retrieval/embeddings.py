@@ -56,7 +56,7 @@ def known_prefixes(model_name: str) -> tuple[str, str]:
     Returns:
         The prefixes, or ``("", "")`` for unknown models.
 
-    Example:
+    Examples:
         >>> known_prefixes("intfloat/multilingual-e5-small")
         ('query: ', 'passage: ')
     """

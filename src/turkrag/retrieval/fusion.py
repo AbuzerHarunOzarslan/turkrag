@@ -35,7 +35,7 @@ def reciprocal_rank_fusion(
         ``(doc_id, score)`` pairs sorted by decreasing fused score; ties keep
         the order of first appearance.
 
-    Example:
+    Examples:
         >>> reciprocal_rank_fusion([[1, 2, 3], [3, 1]], k=1)
         [(1, 0.8333333333333333), (3, 0.75), (2, 0.3333333333333333)]
     """
@@ -66,7 +66,7 @@ class HybridRetriever(Retriever):
         rrf_k: RRF smoothing constant.
         candidate_k: How many results to take from each retriever before fusion.
 
-    Example:
+    Examples:
         >>> from turkrag.retrieval import BM25Retriever
         >>> docs = ["Kızılırmak en uzun nehirdir.", "Ankara başkenttir."]
         >>> hybrid = HybridRetriever([BM25Retriever(docs), BM25Retriever(docs, stemmer="prefix")])

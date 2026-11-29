@@ -2,7 +2,7 @@
 
 Requires ``pip install "turkrag[llamaindex]"``.
 
-Example:
+Examples:
     >>> from llama_index.core import Document
     >>> from turkrag.integrations.llamaindex import TurkishNodeParser
     >>> parser = TurkishNodeParser.from_defaults(max_chars=40)

@@ -7,7 +7,7 @@ Built-in stemmers (select by name with :func:`get_stemmer`):
 * ``"zemberek"``: dictionary-based lemmatizer; needs ``turkrag[zemberek]``.
 * ``"none"``: no stemming.
 
-Example:
+Examples:
     >>> from turkrag.stem import get_stemmer
     >>> get_stemmer("snowball").analyze("Kitaplarımızdan birini okudum.")
     ['kitap', 'bir', 'okudu']

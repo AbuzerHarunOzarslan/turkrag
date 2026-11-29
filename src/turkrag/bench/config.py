@@ -161,7 +161,7 @@ class BenchConfig:
         )
 
 
-def load_model_specs(directory: Path) -> list[ModelSpec]:
+def load_model_specs(directory: str | Path) -> list[ModelSpec]:
     """Load every ``*.yaml`` / ``*.yml`` model card in ``directory``.
 
     Args:
@@ -173,6 +173,7 @@ def load_model_specs(directory: Path) -> list[ModelSpec]:
     Raises:
         ValueError: If two cards share a name.
     """
+    directory = Path(directory)
     specs = []
     for path in sorted([*directory.glob("*.yaml"), *directory.glob("*.yml")]):
         specs.append(ModelSpec.from_dict(_read_yaml(path) or {}, source=path.name))
@@ -183,7 +184,7 @@ def load_model_specs(directory: Path) -> list[ModelSpec]:
     return sorted(specs, key=lambda s: s.name)
 
 
-def load_config(path: Path) -> BenchConfig:
+def load_config(path: str | Path) -> BenchConfig:
     """Load the grid YAML and the model cards it points to.
 
     Args:
@@ -193,6 +194,7 @@ def load_config(path: Path) -> BenchConfig:
     Returns:
         The benchmark configuration.
     """
+    path = Path(path)
     data = _read_yaml(path) or {}
     models_dir = path.parent / data.get("models_dir", "models")
     chunkers = [

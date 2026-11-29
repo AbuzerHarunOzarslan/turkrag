@@ -50,7 +50,7 @@ class BM25Retriever(Retriever):
             or ``"plus"`` (BM25+).
         stopwords: Words to drop before stemming (compared after lowercasing).
 
-    Example:
+    Examples:
         >>> docs = ["Kitaplarımızdan biri kayboldu.", "Bugün hava çok güzel."]
         >>> BM25Retriever(docs).search("kitap", k=1)[0].text
         'Kitaplarımızdan biri kayboldu.'

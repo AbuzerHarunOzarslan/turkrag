@@ -17,7 +17,7 @@ class SnowballStemmer(Stemmer):
     not use a dictionary, so stems are not always real words (``türkiye`` ->
     ``türki``).
 
-    Example:
+    Examples:
         >>> SnowballStemmer()("kitaplarımızdan")
         'kitap'
     """

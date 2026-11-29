@@ -89,7 +89,7 @@ def register_stemmer(name: str) -> Any:
     Returns:
         The decorator.
 
-    Example:
+    Examples:
         >>> @register_stemmer("upper-demo")
         ... class UpperStemmer(Stemmer):
         ...     def stem(self, word: str) -> str:

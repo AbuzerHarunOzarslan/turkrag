@@ -2,7 +2,7 @@
 
 This module has no third-party dependencies.
 
-Example:
+Examples:
     >>> from turkrag.text import lower_tr, split_sentences
     >>> lower_tr("IĞDIR")
     'ığdır'

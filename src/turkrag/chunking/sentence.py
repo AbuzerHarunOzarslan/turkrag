@@ -28,7 +28,7 @@ class SentenceChunker(Chunker):
             the start of the next one (only if they fit within ``max_chars``).
         splitter: Custom sentence splitter.
 
-    Example:
+    Examples:
         >>> text = "Dr. Ayşe geldi. Toplantı başladı. Konu T.C. bütçesiydi."
         >>> SentenceChunker(max_chars=40, overlap_sentences=1).split(text)
         ['Dr. Ayşe geldi. Toplantı başladı.', 'Toplantı başladı. Konu T.C. bütçesiydi.']

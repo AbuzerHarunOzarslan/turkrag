@@ -4,7 +4,7 @@ All chunkers split text with :class:`turkrag.text.SentenceSplitter`, so
 abbreviations such as ``Dr.``, ``vb.`` or ``T.C.`` never cause a cut, and a
 chunk boundary always falls between two sentences.
 
-Example:
+Examples:
     >>> from turkrag.chunking import SentenceChunker
     >>> SentenceChunker(max_chars=800).split("Prof. Dr. Ali geldi. Ders başladı.")
     ['Prof. Dr. Ali geldi. Ders başladı.']

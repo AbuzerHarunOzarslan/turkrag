@@ -51,7 +51,7 @@ class SentenceSplitter:
         split_on_newline: Treat every single line break as a sentence boundary.
             Useful for lists and headings without punctuation.
 
-    Example:
+    Examples:
         >>> SentenceSplitter().split("T.C. Sağlık Bakanlığı'ndan Dr. Ayşe geldi. Sonra gitti.")
         ["T.C. Sağlık Bakanlığı'ndan Dr. Ayşe geldi.", 'Sonra gitti.']
     """
@@ -175,7 +175,7 @@ def split_sentences(text: str) -> list[str]:
     Returns:
         List of sentences.
 
-    Example:
+    Examples:
         >>> split_sentences("Prof. Dr. Ali Bey 1. Dünya Savaşı'nı anlattı. Çok ilginçti!")
         ["Prof. Dr. Ali Bey 1. Dünya Savaşı'nı anlattı.", 'Çok ilginçti!']
     """

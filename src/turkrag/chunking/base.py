@@ -122,7 +122,7 @@ def get_chunker(name: str, **kwargs: Any) -> Chunker:
     Returns:
         A chunker instance.
 
-    Example:
+    Examples:
         >>> get_chunker("sentence", max_chars=200).split("Dr. Ali geldi. Gitti.")
         ['Dr. Ali geldi. Gitti.']
     """
