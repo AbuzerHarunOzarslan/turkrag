@@ -1,0 +1,124 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "turkrag"
+version = "0.1.0.dev0"
+description = "Turkish-aware chunking, stemming and retrieval for RAG pipelines, plus an end-to-end Turkish RAG benchmark."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Abuzer Harun Özarslan" }]
+keywords = ["turkish", "rag", "retrieval", "bm25", "chunking", "stemming", "nlp", "benchmark"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Turkish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+# Core install stays light: text + chunking + snowball stemming + BM25.
+dependencies = [
+    "snowballstemmer>=2.2",
+    "rank-bm25>=0.2.2",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+vector = ["sentence-transformers>=2.7"]
+zemberek = ["zemberek-python>=0.2.3"]
+langchain = ["langchain-core>=0.2"]
+llamaindex = ["llama-index-core>=0.10"]
+bench = [
+    "turkrag[vector]",
+    "datasets>=2.18",
+    "pyyaml>=6.0",
+]
+all = ["turkrag[vector,zemberek,langchain,llamaindex,bench]"]
+
+[project.scripts]
+turkrag-bench = "turkrag.bench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AbuzerHarunOzarslan/turkrag"
+Documentation = "https://abuzerharunozarslan.github.io/turkrag/"
+Repository = "https://github.com/AbuzerHarunOzarslan/turkrag"
+Issues = "https://github.com/AbuzerHarunOzarslan/turkrag/issues"
+Changelog = "https://github.com/AbuzerHarunOzarslan/turkrag/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+    "types-PyYAML>=6.0",
+]
+docs = [
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.25",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/turkrag"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/turkrag", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF", "N", "D", "PT", "PL",
+]
+ignore = [
+    "D105", "D107",          # magic methods / __init__ docstrings
+    "D203", "D213",          # conflicting docstring styles (use D211 + D212)
+    "PLR0913",               # many args are fine for config-like constructors
+    "PLR2004",               # magic values in comparisons
+    "RUF001", "RUF002", "RUF003",  # Turkish characters are intentional
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLR", "N802"]
+"bench/**" = ["D"]
+"examples/**" = ["D", "T201"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/turkrag"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = [
+    "snowballstemmer.*", "rank_bm25.*", "sentence_transformers.*", "zemberek.*",
+    "datasets.*", "langchain_core.*", "llama_index.*",
+]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: downloads models or datasets (deselect with -m 'not slow')",
+]

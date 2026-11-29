@@ -1,0 +1,23 @@
+# TürkRAG (turkrag)
+
+Türkçe RAG için açık kaynak Python kütüphanesi + benchmark. Plan: 6 faz (text → chunking → stem+BM25 → vektör/RRF/LangChain → turkrag-bench → docs/good-first-issues).
+
+## Komutlar
+- `uv sync` · `uv run pytest` · `uv run ruff check .` · `uv run ruff format .`
+- mypy (bu makinede Akıllı Uygulama Denetimi derlenmiş mypy'yi engelliyor): `uv run --no-sync --with "mypy==1.15.0" --no-binary-package mypy python -m mypy`
+- Doctest: `uv run pytest --doctest-modules src tests` · Docs: `uv run python -m mkdocs build --strict` (exe engelli, `python -m` kullan)
+
+## Kararlar / tercihler
+- src/ düzeni, hatchling, Python ≥3.10, Apache-2.0, GitHub: AbuzerHarunOzarslan/turkrag, pyproject'te e-posta YOK.
+- Kod adları + docstring İngilizce; README/CONTRIBUTING/docs TR+EN.
+- Şapka: `normalize()` varsayılan korur; `search_key()`/`tokenize()` sadeleştirir.
+- Ağır bağımlılıklar extra + fonksiyon içi import; çekirdek: snowballstemmer, rank-bm25, numpy.
+- Her modülde `base.py` arayüz + registry (string adla seçim).
+- git push / GitHub repo-issue / PyPI yayını öncesi kullanıcı onayı şart.
+
+## Tuzaklar
+- Write aracı `\uXXXX` kaçışlarını gerçek karakterlere çeviriyor → görünmez karakterler kaynakta kalıyor. Yazdıktan sonra kontrol et (ruff PLE2515 bir kısmını yakalar).
+- Git Bash heredoc'larında uzun/çok tırnaklı içerik bozulabiliyor; test dosyalarını Write ile yaz.
+
+## Yapılanlar
+- 2026-11-29: Faz 1 — iskelet, CI/release, topluluk dosyaları, turkrag.text (+89 test).
