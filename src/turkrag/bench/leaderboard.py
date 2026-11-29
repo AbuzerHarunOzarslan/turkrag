@@ -10,6 +10,7 @@ from typing import Any
 
 from turkrag.bench.config import ModelSpec
 from turkrag.bench.datasets import dataset_info
+from turkrag.bench.stats import bootstrap_ci
 
 __all__ = ["load_results", "render_leaderboard", "write_leaderboard"]
 
@@ -28,6 +29,15 @@ def load_results(results_dir: Path) -> list[dict[str, Any]]:
 
 def _fmt(value: float, digits: int = 4) -> str:
     return f"{value:.{digits}f}"
+
+
+def _ci(result: dict[str, Any], metric: str = "ndcg@10") -> str:
+    """95% bootstrap interval of a metric, or ``–`` for results without per-query scores."""
+    scores = result.get("per_query", {}).get(metric)
+    if not scores:
+        return "–"
+    low, high = bootstrap_ci(scores)
+    return f"{low:.3f}–{high:.3f}"
 
 
 def render_leaderboard(
@@ -59,6 +69,11 @@ def render_leaderboard(
         "",
         "- **Metrikler / Metrics:** nDCG@10 (sıralama ölçütü / primary), MRR@10, Recall@5 "
         "— belge düzeyinde; bir belgenin sırası en iyi parçasının sırasıdır (max-pooling).",
+        "- **%95 GA / 95% CI:** nDCG@10 için soruların yeniden örneklenmesiyle (bootstrap, "
+        "10.000 örnek) bulunan güven aralığı. İki satırın farkının anlamlı olup olmadığını "
+        "aralıkların çakışmasına bakarak değil, `turkrag-bench compare A B` ile sınayın. "
+        "*Bootstrap over queries; test differences with `turkrag-bench compare`, not by "
+        "comparing intervals.*",
         "- **İndeks / Index (s):** parçalama + indeks kurma süresi (model yükleme hariç).",
         "- **Sorgu / Query (ms):** tek sorgu ortalama gecikmesi, CPU.",
         "- Yeniden üretmek / Reproduce: `turkrag-bench run` (bkz. [bench/README.md](README.md)).",
@@ -78,15 +93,15 @@ def render_leaderboard(
                 "",
             ]
         lines += [
-            "| # | Retriever | Stemmer | Model | Chunker | nDCG@10 | MRR@10 | Recall@5 "
-            "| Index (s) | Query (ms) |",
-            "|---:|---|---|---|---|---:|---:|---:|---:|---:|",
+            "| # | Retriever | Stemmer | Model | Chunker | nDCG@10 | %95 GA / 95% CI "
+            "| MRR@10 | Recall@5 | Index (s) | Query (ms) |",
+            "|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|",
         ]
         for i, r in enumerate(rows, start=1):
             m = r["metrics"]
             lines.append(
                 f"| {i} | {r['retriever']} | {r['stemmer']} | {r['model']} | {r['chunker']} "
-                f"| {_fmt(m['ndcg@10'])} | {_fmt(m['mrr@10'])} | {_fmt(m['recall@5'])} "
+                f"| {_fmt(m['ndcg@10'])} | {_ci(r)} | {_fmt(m['mrr@10'])} | {_fmt(m['recall@5'])} "
                 f"| {r['index_seconds']:.1f} | {r['query_ms_mean']:.1f} |"
             )
         lines.append("")
@@ -98,7 +113,7 @@ def render_leaderboard(
             best.setdefault(r["retriever"], r)
         for name, r in sorted(best.items(), key=lambda kv: -kv[1]["metrics"]["ndcg@10"]):
             lines.append(
-                f"- `{name}`: nDCG@10 **{_fmt(r['metrics']['ndcg@10'])}** "
+                f"- `{name}`: nDCG@10 **{_fmt(r['metrics']['ndcg@10'])}** ({_ci(r)}) "
                 f"(stemmer={r['stemmer']}, model={r['model']}, chunker={r['chunker']})"
             )
         lines.append("")

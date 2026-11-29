@@ -77,9 +77,13 @@ def test_evaluate_maps_chunks_to_documents() -> None:
         "Kitap kayboldu.",
     ]
     ids = ["d1", "d1", "d2", "d4"]
-    metrics, latencies = evaluate(BM25Retriever(texts), ids, ds, k=10)
+    metrics, latencies, per_query = evaluate(BM25Retriever(texts), ids, ds, k=10)
     assert metrics["recall@10"] == pytest.approx(1.0)
     assert len(latencies) == 3
+    assert set(per_query) == {"ndcg@10", "mrr@10", "recall@5"}
+    assert set(per_query["ndcg@10"]) == set(ds.queries)
+    mean = sum(per_query["ndcg@10"].values()) / len(ds.queries)
+    assert mean == pytest.approx(metrics["ndcg@10"], abs=1e-3)
 
 
 # ------------------------------------------------------------------ config
@@ -140,12 +144,17 @@ def test_run_grid_and_leaderboard(tmp_path: Path) -> None:
     data = json.loads(files[0].read_text(encoding="utf-8"))
     assert set(data["metrics"]) == {"recall@5", "recall@10", "mrr@10", "ndcg@10"}
     assert "platform" in data["environment"]
+    assert set(data["per_query"]["ndcg@10"]) == set(_toy_dataset().queries)
+    raw = files[0].read_bytes()
+    assert b"\r" not in raw
+    assert raw.count(b"\n") < 40  # per-query scores: one line per metric
 
     loaded = load_results(tmp_path)
     md = render_leaderboard(loaded, _toy_config().models)
     assert md.startswith("# TürkRAG Leaderboard")
     assert "| hybrid |" in md
     assert "## Modeller / Models" in md
+    assert "%95 GA / 95% CI" in md
     assert "trigram" in md
     # sorted by nDCG@10
     scores = [float(line.split("|")[6]) for line in md.splitlines() if line.startswith("| 1 ")]

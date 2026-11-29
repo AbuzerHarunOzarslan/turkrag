@@ -26,7 +26,9 @@ from turkrag.retrieval.fusion import HybridRetriever
 from turkrag.retrieval.vector import VectorRetriever
 from turkrag.stem.base import get_stemmer
 
-__all__ = ["RunResult", "evaluate", "run_grid", "write_result"]
+__all__ = ["PER_QUERY_METRICS", "RunResult", "evaluate", "run_grid", "write_result"]
+
+PER_QUERY_METRICS = ("ndcg@10", "mrr@10", "recall@5")
 
 Log = Callable[[str], None]
 
@@ -50,6 +52,8 @@ class RunResult:
         n_queries: Number of evaluated queries.
         environment: Library versions and platform (no machine identifiers).
         created_at: UTC timestamp.
+        per_query: Per-query scores for significance tests:
+            ``{"ndcg@10": {query_id: score}, "mrr@10": {...}, "recall@5": {...}}``.
     """
 
     dataset: str
@@ -65,6 +69,7 @@ class RunResult:
     n_queries: int
     environment: dict[str, str] = field(default_factory=dict)
     created_at: str = ""
+    per_query: dict[str, dict[str, float]] = field(default_factory=dict)
 
     @property
     def key(self) -> str:
@@ -92,7 +97,7 @@ def evaluate(
     chunk_doc_ids: Sequence[str],
     dataset: RetrievalDataset,
     k: int = 10,
-) -> tuple[dict[str, float], list[float]]:
+) -> tuple[dict[str, float], list[float], dict[str, dict[str, float]]]:
     """Evaluate a chunk retriever at document level.
 
     Chunks are mapped back to their source documents; a document's rank is the
@@ -105,12 +110,14 @@ def evaluate(
         k: Depth of the document ranking.
 
     Returns:
-        ``(metrics, latencies_ms)``.
+        ``(metrics, latencies_ms, per_query)`` where ``per_query`` maps each of
+        :data:`PER_QUERY_METRICS` to ``{query_id: score}``.
     """
     chunks_per_doc = len(chunk_doc_ids) / max(len(set(chunk_doc_ids)), 1)
     depth = min(len(chunk_doc_ids), max(k, math.ceil(k * chunks_per_doc * 2)))
     sums = {"recall@5": 0.0, "recall@10": 0.0, "mrr@10": 0.0, "ndcg@10": 0.0}
     latencies: list[float] = []
+    per_query: dict[str, dict[str, float]] = {m: {} for m in PER_QUERY_METRICS}
     for qid, query in dataset.queries.items():
         start = time.perf_counter()
         results = retriever.search(query, k=depth)
@@ -123,12 +130,19 @@ def evaluate(
             if len(ranked) == k:
                 break
         rel = dataset.qrels[qid]
-        sums["recall@5"] += recall_at_k(ranked, rel, 5)
-        sums["recall@10"] += recall_at_k(ranked, rel, 10)
-        sums["mrr@10"] += mrr_at_k(ranked, rel, 10)
-        sums["ndcg@10"] += ndcg_at_k(ranked, rel, 10)
+        scores = {
+            "recall@5": recall_at_k(ranked, rel, 5),
+            "recall@10": recall_at_k(ranked, rel, 10),
+            "mrr@10": mrr_at_k(ranked, rel, 10),
+            "ndcg@10": ndcg_at_k(ranked, rel, 10),
+        }
+        for name, value in scores.items():
+            sums[name] += value
+            if name in per_query:
+                per_query[name][qid] = round(value, 4)
     n = max(len(dataset.queries), 1)
-    return {name: round(total / n, 4) for name, total in sums.items()}, latencies
+    metrics = {name: round(total / n, 4) for name, total in sums.items()}
+    return metrics, latencies, per_query
 
 
 def _chunk_corpus(dataset: RetrievalDataset, spec: ChunkerSpec) -> tuple[list[str], list[str]]:
@@ -157,11 +171,17 @@ def write_result(result: RunResult, output_dir: Path) -> Path:
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f"{result.key}.json"
-    path.write_text(
-        json.dumps(asdict(result), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    data = asdict(result)
+    per_query = data.pop("per_query")
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    if per_query:
+        # One line per metric keeps the files small and the diffs readable.
+        body = ",\n".join(
+            f"    {json.dumps(name)}: {json.dumps(scores, separators=(',', ':'))}"
+            for name, scores in per_query.items()
+        )
+        text = text[: -len("\n}")] + ',\n  "per_query": {\n' + body + "\n  }\n}"
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
     return path
 
 
@@ -216,7 +236,7 @@ def run_grid(  # noqa: PLR0912 - one loop per grid axis reads best inline
         dataset: str, chunker: str, retriever_name: str, stemmer: str, model: str,
         retriever: Retriever, ids: list[str], data: RetrievalDataset, index_s: float,
     ) -> None:  # fmt: skip
-        metrics, lat = evaluate(retriever, ids, data, k=config.k)
+        metrics, lat, per_query = evaluate(retriever, ids, data, k=config.k)
         result = RunResult(
             dataset=dataset,
             chunker=chunker,
@@ -231,6 +251,7 @@ def run_grid(  # noqa: PLR0912 - one loop per grid axis reads best inline
             n_queries=len(data.queries),
             environment=env,
             created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            per_query=per_query,
         )
         write_result(result, output_dir)
         results.append(result)
