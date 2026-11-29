@@ -9,3 +9,5 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `turkrag.retrieval.BM25Retriever`: stem-aware BM25 (Okapi with Lucene IDF, BM25L, BM25+), stopwords, chunk metadata.
 - `turkrag.chunking`: `SentenceChunker`, `ParagraphChunker`, `WindowChunker` with exact character offsets; chunker registry.
 - `turkrag.text`: Turkish casing, normalization, tokenization, abbreviation dictionary and sentence splitter.
+- `VectorRetriever` (sentence-transformers or any `Embedder`, automatic E5/BGE/Nomic prefixes), `HybridRetriever` and `reciprocal_rank_fusion`.
+- `turkrag.integrations`: LangChain `TurkishTextSplitter` / `TurkRAGRetriever`, LlamaIndex `TurkishNodeParser`.

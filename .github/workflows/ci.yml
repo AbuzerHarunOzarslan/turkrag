@@ -20,7 +20,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - run: uv sync --locked
+      # Integration extras are needed so mypy can check the adapters (torch is not).
+      - run: uv sync --locked --extra langchain --extra llamaindex --extra zemberek
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
@@ -43,6 +44,17 @@ jobs:
       - run: uv sync --locked
       - name: Run tests (fast, no model downloads)
         run: uv run pytest -m "not slow" --doctest-modules src tests --cov=turkrag --cov-report=term-missing
+
+  extras:
+    name: integrations (LangChain, LlamaIndex, Zemberek)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --extra langchain --extra llamaindex --extra zemberek
+      - run: uv run pytest --doctest-modules src tests/integrations tests/stem
 
   docs:
     runs-on: ubuntu-latest

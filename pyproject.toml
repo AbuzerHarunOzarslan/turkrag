@@ -37,7 +37,7 @@ dependencies = [
 vector = ["sentence-transformers>=2.7"]
 # zemberek-python 0.2.3 imports pkg_resources, which newer setuptools no longer ships.
 zemberek = ["zemberek-python>=0.2.3", "setuptools>=65,<81"]
-langchain = ["langchain-core>=0.2"]
+langchain = ["langchain-core>=0.3", "langchain-text-splitters>=0.3"]
 llamaindex = ["llama-index-core>=0.10"]
 bench = [
     "turkrag[vector]",
@@ -111,11 +111,14 @@ files = ["src/turkrag"]
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = [
-    "snowballstemmer.*", "rank_bm25.*", "sentence_transformers.*", "zemberek.*",
-    "datasets.*", "langchain_core.*", "llama_index.*",
-]
+module = ["snowballstemmer.*", "rank_bm25.*", "zemberek.*", "langchain_core.*", "llama_index.*"]
 ignore_missing_imports = true
+
+# Huge ML stacks: do not type-check their internals (and keep mypy fast).
+[[tool.mypy.overrides]]
+module = ["sentence_transformers.*", "torch.*", "transformers.*", "datasets.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
