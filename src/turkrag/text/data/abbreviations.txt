@@ -1,0 +1,116 @@
+# Turkish abbreviations used by the sentence splitter.
+#
+# Format: one abbreviation per line, lowercase, WITHOUT the trailing dot.
+# Internal dots are kept ("t.c", "a.ş"). Lines starting with "#" are comments.
+#
+# [nonfinal]  The abbreviation is (almost) never the last word of a sentence,
+#             so a following period never ends the sentence. Example: "Dr. Ayşe".
+# [final]     The abbreviation often ends a sentence ("elma, armut vb. Sonra...").
+#             The period ends the sentence only if the next word starts with an
+#             uppercase letter or a digit.
+#
+# Acronyms made of single letters and dots (T.C., T.B.M.M., M.Ö.) are detected
+# automatically and do not need to be listed.
+#
+# Adding an abbreviation is a great first contribution: add a line in the right
+# section and a test case in tests/text/test_sentences.py.
+
+[nonfinal]
+# --- titles and ranks
+dr
+prof
+doç
+yrd
+yard
+öğr
+gör
+arş
+uzm
+op
+av
+müh
+mim
+ecz
+dt
+sn
+hz
+st
+mr
+mrs
+ms
+jr
+gen
+org
+korg
+tümg
+tuğg
+alb
+yarb
+bnb
+yzb
+ütğm
+tğm
+asb
+vah
+cumh
+bşk
+başk
+md
+müd
+# --- addresses
+mah
+cad
+sok
+sk
+apt
+blv
+no
+# --- references and publishing
+bkz
+bk
+krş
+s
+ss
+sf
+syf
+yay
+haz
+çev
+ed
+yy
+akt
+# --- companies (first part)
+ltd
+tic
+san
+koll
+# --- misc
+örn
+mad
+fık
+faks
+fax
+dk
+sa
+sn
+ort
+yrd.doç
+yrd.doç.dr
+ord
+
+[final]
+vb
+vs
+vd
+v.b
+v.s
+vb.leri
+etc
+şti
+a.ş
+inc
+co
+corp
+a.g.e
+a.g.m
+age
