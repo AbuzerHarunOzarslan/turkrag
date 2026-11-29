@@ -1,0 +1,33 @@
+name: "🧩 Yeni bileşen / New component"
+description: "Yeni bir stemmer, chunker, retriever, veri seti ya da benchmark modeli ekle / Add a new stemmer, chunker, retriever, dataset or benchmark model"
+labels: ["new-component"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Bileşen türü / Component type"
+      options:
+        - Stemmer
+        - Chunker
+        - Retriever
+        - "Embedding modeli (bench YAML) / Embedding model (bench YAML)"
+        - "Veri seti / Dataset"
+        - "Kısaltmalar / Abbreviations"
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: "Ad ve bağlantı / Name and link"
+      placeholder: "ör. / e.g. intfloat/multilingual-e5-base"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: "Lisans / License"
+      description: "Model, veri seti ya da kütüphanenin lisansı / License of the model, dataset or library"
+  - type: textarea
+    id: why
+    attributes:
+      label: "Neden faydalı? / Why is it useful?"

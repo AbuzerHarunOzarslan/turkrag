@@ -1,0 +1,21 @@
+{
+  "projectName": "turkrag",
+  "projectOwner": "AbuzerHarunOzarslan",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": ["README.md"],
+  "imageSize": 100,
+  "commit": false,
+  "commitConvention": "angular",
+  "contributorsPerLine": 7,
+  "linkToUsage": false,
+  "contributors": [
+    {
+      "login": "AbuzerHarunOzarslan",
+      "name": "Abuzer Harun Özarslan",
+      "avatar_url": "https://avatars.githubusercontent.com/AbuzerHarunOzarslan",
+      "profile": "https://github.com/AbuzerHarunOzarslan",
+      "contributions": ["code", "maintenance"]
+    }
+  ]
+}

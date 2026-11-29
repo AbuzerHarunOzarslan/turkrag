@@ -1,0 +1,23 @@
+name: "✨ Özellik isteği / Feature request"
+description: "Yeni bir özellik ya da iyileştirme öner / Suggest a feature or improvement"
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Hangi sorunu çözüyor? / What problem does it solve?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Önerin / Your proposal"
+      description: "Mümkünse örnek API kullanımı / Example API usage if possible"
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: "Katkı / Contribution"
+      options:
+        - label: "Bunu kendim uygulamak isterim / I would like to implement this myself"

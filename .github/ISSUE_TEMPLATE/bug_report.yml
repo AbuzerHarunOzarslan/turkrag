@@ -1,0 +1,33 @@
+name: "🐛 Hata bildirimi / Bug report"
+description: "Bir şey beklendiği gibi çalışmıyor / Something does not work as expected"
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Türkçe ya da İngilizce yazabilirsin. / Thanks! Turkish or English is fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: "Ne oldu? / What happened?"
+      description: "Kısa açıklama ve mümkünse en küçük yeniden üretme kodu / Short description and a minimal reproducible example"
+      placeholder: |
+        from turkrag.text import split_sentences
+        split_sentences("Dr. Ali geldi.")
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Ne bekliyordun? / What did you expect?"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "turkrag sürümü / version"
+      placeholder: "python -c 'import turkrag; print(turkrag.__version__)'"
+  - type: input
+    id: env
+    attributes:
+      label: "Python sürümü ve işletim sistemi / Python version and OS"
