@@ -2,6 +2,7 @@ import pytest
 
 from turkrag.chunking import SentenceChunker
 from turkrag.retrieval import BM25Retriever, SearchResult, retrievers
+from turkrag.text import load_stopwords
 
 DOCS = [
     "Kitaplarımızdan birini kütüphanede kaybettik.",
@@ -19,6 +20,11 @@ def test_stemming_matches_inflected_forms() -> None:
 
 def test_without_stemming_inflected_forms_do_not_match() -> None:
     results = BM25Retriever(DOCS, stemmer=None).search("kitap", k=3)
+    assert results == []
+
+
+def test_bundled_stopwords_are_removed_before_indexing() -> None:
+    results = BM25Retriever(["ve ile elma", "armut"], stopwords=load_stopwords()).search("ve ile")
     assert results == []
 
 

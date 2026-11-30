@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `load_stopwords()` and a bundled Turkish stopword list (#2).
 - `length_function` on `SentenceChunker` and `ParagraphChunker`, so chunk size can be measured in words or tokens instead of characters (#5).
 - `turkrag-bench run --dry-run` prints the selected benchmark cells without loading datasets or models or writing results.
 - `protected_words` parameter to `SnowballStemmer` to preserve specific words without stemming (#19).
