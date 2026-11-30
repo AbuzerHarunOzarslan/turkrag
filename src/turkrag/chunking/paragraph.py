@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from turkrag.chunking._packing import Span, pack
 from turkrag.chunking.base import (
@@ -31,6 +32,8 @@ class ParagraphChunker(Chunker):
         max_chars: Maximum chunk length in characters.
         overlap_sentences: Number of trailing sentences of a chunk repeated at
             the start of the next one (only if they fit within ``max_chars``).
+        length_function: Measure chunk size with this function instead of
+            character count, e.g. ``lambda s: len(s.split())`` for words.
         splitter: Custom sentence splitter.
 
     Examples:
@@ -43,6 +46,7 @@ class ParagraphChunker(Chunker):
         self,
         max_chars: int = 1500,
         overlap_sentences: int = 0,
+        length_function: Callable[[str], int] = len,
         splitter: SentenceSplitter | None = None,
     ) -> None:
         super().__init__(splitter)
@@ -50,6 +54,7 @@ class ParagraphChunker(Chunker):
         _check_non_negative("overlap_sentences", overlap_sentences)
         self.max_chars = max_chars
         self.overlap_sentences = overlap_sentences
+        self.length_function = length_function
 
     def chunk(self, text: str) -> list[Chunk]:
         """Split ``text`` into paragraph-packed chunks.
@@ -71,7 +76,13 @@ class ParagraphChunker(Chunker):
             if advanced and groups[-1]:
                 groups.append([])
             groups[-1].append(span)
-        packed = pack(groups, self.max_chars, self.overlap_sentences)
+        packed = pack(
+            groups,
+            self.max_chars,
+            self.overlap_sentences,
+            text=text,
+            length=self.length_function,
+        )
         return self._make_chunks(text, packed, "paragraph")
 
     def __repr__(self) -> str:
