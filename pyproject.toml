@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "turkrag"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Turkish-aware chunking, stemming and retrieval for RAG pipelines, plus an end-to-end Turkish RAG benchmark."
 readme = "README.md"
 license = "Apache-2.0"

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
+First public release.
+
 ### Added
 - `turkrag.stem`: `Stemmer` interface and registry with Snowball (default), prefix (F5), Zemberek (optional) and identity stemmers.
 - `turkrag.retrieval.BM25Retriever`: stem-aware BM25 (Okapi with Lucene IDF, BM25L, BM25+), stopwords, chunk metadata.
@@ -12,4 +16,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `VectorRetriever` (sentence-transformers or any `Embedder`, automatic E5/BGE/Nomic prefixes), `HybridRetriever` and `reciprocal_rank_fusion`.
 - `turkrag.integrations`: LangChain `TurkishTextSplitter` / `TurkRAGRetriever`, LlamaIndex `TurkishNodeParser`.
 - `turkrag-bench` CLI (`run`, `leaderboard`, `list`): chunker × stemmer × retriever × model grid, Recall@5/10, MRR@10, nDCG@10, index time and query latency; YAML model cards; TurHistQuadRetrieval loader (MIT).
+- `turkrag-bench compare A B`: paired bootstrap (10,000 resamples, fixed seed) with mean difference, 95% CI and p-value; `turkrag.bench.stats` (`paired_bootstrap`, `bootstrap_ci`, `holm`). Result files store per-query nDCG@10, MRR@10 and Recall@5; the leaderboard shows a 95% CI for nDCG@10.
+- `bench/FINDINGS.md`: significance-tested findings on TurHistQuAD (24 comparisons, Holm-corrected).
 - Documentation site (MkDocs Material): quickstart, user guide (text, chunking, stemming, retrieval, LangChain/LlamaIndex, benchmark), API reference; example notebook `examples/quickstart.ipynb`; 15 good first issue drafts.
+
+[Unreleased]: https://github.com/AbuzerHarunOzarslan/turkrag/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/AbuzerHarunOzarslan/turkrag/releases/tag/v0.1.0
