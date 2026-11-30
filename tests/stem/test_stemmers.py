@@ -27,6 +27,19 @@ def test_snowball_turkish(word: str, expected: str) -> None:
     assert SnowballStemmer()(word) == expected
 
 
+def test_snowball_protected_words() -> None:
+    stemmer = SnowballStemmer(protected_words={"türkiye", "özel"})
+    assert stemmer("türkiye") == "türkiye"
+    assert stemmer("özel") == "özel"
+    assert stemmer("kitaplarımızdan") == "kitap"
+
+
+def test_snowball_default_protected_words_empty() -> None:
+    stemmer = SnowballStemmer()
+    assert stemmer.protected_words == set()
+    assert stemmer("türkiye") == "türki"
+
+
 def test_prefix_stemmer() -> None:
     assert PrefixStemmer()("kitaplarımızdan") == "kitap"
     assert PrefixStemmer(length=3)("evlerimiz") == "evl"
