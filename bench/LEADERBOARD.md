@@ -113,6 +113,17 @@ Uçtan uca Türkçe retrieval benchmark'ı: chunker × kök bulucu × arama yön
 | 95 | vector | - | paraphrase-multilingual-minilm | sentence-300-0 | 0.2905 | 0.274–0.308 | 0.3764 | 0.2944 | 13.4 | 17.4 |
 | 96 | vector | - | paraphrase-multilingual-minilm | none | 0.2393 | 0.223–0.256 | 0.3055 | 0.2490 | 9.3 | 21.4 |
 
+**BM25: kök bulucu × parçalama / Stemmer × chunker (nDCG@10):**
+
+*Her hücre kaydedilen en iyi skoru gösterir; – sonuç yok. / Each cell shows the best recorded score; – means no result.*
+
+| Stemmer | none | sentence-300-0 | sentence-300-1 | window-2-1 |
+|---|---:|---:|---:|---:|
+| none | 0.4377 | 0.5208 | 0.5232 | 0.5223 |
+| prefix | 0.4594 | 0.5438 | 0.5461 | 0.5456 |
+| snowball | 0.4575 | 0.5413 | 0.5429 | 0.5387 |
+| zemberek | 0.4725 | 0.5508 | 0.5530 | 0.5474 |
+
 **En iyi yapılandırmalar / Best per retriever:**
 
 - `hybrid`: nDCG@10 **0.5730** (0.562–0.584) (stemmer=zemberek, model=multilingual-e5-base, chunker=window-2-1)
