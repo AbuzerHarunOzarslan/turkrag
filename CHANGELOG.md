@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 - `turkrag-bench run --dry-run` prints the selected benchmark cells without loading datasets or models or writing results.
+- `protected_words` parameter to `SnowballStemmer` to preserve specific words without stemming (#19).
 
 ### Security
 - `turkrag-bench` refuses model cards that set `trust_remote_code` unless `TURKRAG_ALLOW_REMOTE_CODE=1` is set.

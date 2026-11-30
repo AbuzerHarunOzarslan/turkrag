@@ -34,9 +34,15 @@ def test_snowball_protected_words() -> None:
     assert stemmer("kitaplarımızdan") == "kitap"
 
 
+def test_snowball_protected_words_capitalized() -> None:
+    stemmer = SnowballStemmer(protected_words={"İstanbul", "TÜRKİYE"})
+    assert stemmer("istanbul") == "istanbul"
+    assert stemmer("türkiye") == "türkiye"
+
+
 def test_snowball_default_protected_words_empty() -> None:
     stemmer = SnowballStemmer()
-    assert stemmer.protected_words == set()
+    assert stemmer.protected_words == frozenset()
     assert stemmer("türkiye") == "türki"
 
 

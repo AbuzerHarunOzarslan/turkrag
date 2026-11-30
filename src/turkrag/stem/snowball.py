@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import snowballstemmer
 
 from turkrag.stem.base import Stemmer, register_stemmer
+from turkrag.text import lower_tr
 
 __all__ = ["SnowballStemmer"]
 
@@ -19,7 +22,7 @@ class SnowballStemmer(Stemmer):
 
     Args:
         cache_size: Maximum number of cached words (0 disables the cache).
-        protected_words: Optional set of words that should not be stemmed.
+        protected_words: Optional collection of words that should not be stemmed.
 
     Examples:
         >>> SnowballStemmer()("kitaplarımızdan")
@@ -31,11 +34,13 @@ class SnowballStemmer(Stemmer):
     def __init__(
         self,
         cache_size: int = 100_000,
-        protected_words: set[str] | None = None,
+        protected_words: Iterable[str] | None = None,
     ) -> None:
         super().__init__(cache_size=cache_size)
         self._stemmer = snowballstemmer.stemmer("turkish")
-        self.protected_words: set[str] = set(protected_words) if protected_words is not None else set()
+        self.protected_words: frozenset[str] = frozenset(
+            lower_tr(w) for w in protected_words or ()
+        )
 
     def stem(self, word: str) -> str:
         """Stem a lowercase Turkish word.
