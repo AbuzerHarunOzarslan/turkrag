@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from turkrag.chunking._packing import pack
 from turkrag.chunking.base import (
     Chunk,
@@ -26,6 +28,8 @@ class SentenceChunker(Chunker):
         max_chars: Maximum chunk length in characters.
         overlap_sentences: Number of trailing sentences of a chunk repeated at
             the start of the next one (only if they fit within ``max_chars``).
+        length_function: Measure chunk size with this function instead of
+            character count, e.g. ``lambda s: len(s.split())`` for words.
         splitter: Custom sentence splitter.
 
     Examples:
@@ -38,6 +42,7 @@ class SentenceChunker(Chunker):
         self,
         max_chars: int = 800,
         overlap_sentences: int = 0,
+        length_function: Callable[[str], int] = len,
         splitter: SentenceSplitter | None = None,
     ) -> None:
         super().__init__(splitter)
@@ -45,6 +50,7 @@ class SentenceChunker(Chunker):
         _check_non_negative("overlap_sentences", overlap_sentences)
         self.max_chars = max_chars
         self.overlap_sentences = overlap_sentences
+        self.length_function = length_function
 
     def chunk(self, text: str) -> list[Chunk]:
         """Split ``text`` into sentence-packed chunks.
@@ -56,7 +62,13 @@ class SentenceChunker(Chunker):
             Chunks in document order.
         """
         groups = [[span] for span in self.splitter.spans(text)]
-        packed = pack(groups, self.max_chars, self.overlap_sentences)
+        packed = pack(
+            groups,
+            self.max_chars,
+            self.overlap_sentences,
+            text=text,
+            length=self.length_function,
+        )
         return self._make_chunks(text, packed, "sentence")
 
     def __repr__(self) -> str:

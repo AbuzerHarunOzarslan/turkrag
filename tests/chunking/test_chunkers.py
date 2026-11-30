@@ -226,6 +226,20 @@ def test_invalid_parameters(factory: object) -> None:
         factory()  # type: ignore[operator]
 
 
+def test_custom_length_function_limits_words() -> None:
+    text = "Bir iki. Üç dört. Beş altı."
+    words = lambda value: len(value.split())  # noqa: E731 - local test helper
+    assert SentenceChunker(max_chars=2, length_function=words).split(text) == [
+        "Bir iki.",
+        "Üç dört.",
+        "Beş altı.",
+    ]
+    assert ParagraphChunker(max_chars=4, length_function=words).split(text) == [
+        "Bir iki. Üç dört.",
+        "Beş altı.",
+    ]
+
+
 def test_registry() -> None:
     assert {"sentence", "paragraph", "window"} <= set(chunkers.names())
     assert isinstance(get_chunker("Sentence", max_chars=100), SentenceChunker)
