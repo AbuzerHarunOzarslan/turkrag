@@ -2,6 +2,7 @@
 
 !!! abstract "English"
     This page explains how to run the `turkrag-bench` CLI to evaluate full retrieval pipelines (chunker × stemmer × retriever × embedding model) on the TurHistQuad dataset, lists the metrics, and shows how to add new embedding models via YAML model cards.
+    Use `run --dry-run` to preview the selected combinations. It reads the configuration and model cards without loading datasets or models, checking optional stemmers, or writing results.
 
 ## Amaç
 
@@ -14,6 +15,10 @@ Komutları repo kök klasöründen çalıştırın (varsayılan yollar `bench/..
 ```bash
 # Kayıtlı bileşenleri ve veri setlerini listele
 turkrag-bench list
+
+# Seçilen kombinasyonları veri veya model yüklemeden, dosya yazmadan göster
+turkrag-bench run --dry-run --chunkers none --stemmers snowball \
+  --retrievers bm25,hybrid --models multilingual-e5-small
 
 # Tam grid çalıştır (bench/configs/grid.yaml içindeki kombinasyonlar)
 turkrag-bench run

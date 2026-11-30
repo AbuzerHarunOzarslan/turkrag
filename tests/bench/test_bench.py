@@ -1,5 +1,6 @@
 import json
 import math
+import sys
 from pathlib import Path
 
 import pytest
@@ -141,9 +142,12 @@ def _toy_config() -> BenchConfig:
     )
 
 
-def test_run_grid_and_leaderboard(tmp_path: Path) -> None:
+def test_run_grid_and_leaderboard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    config = _toy_config()
     results = run_grid(
-        _toy_config(),
+        config,
         tmp_path,
         log=lambda _msg: None,
         embedder_factory=lambda _spec: TrigramEmbedder(),
@@ -151,6 +155,14 @@ def test_run_grid_and_leaderboard(tmp_path: Path) -> None:
     )
     # per chunker: 2 bm25 + 1 vector + 2 hybrid
     assert len(results) == 2 * 5
+    monkeypatch.setattr("turkrag.bench.config.load_config", lambda _path: config)
+    config_path = REPO / "bench" / "configs" / "grid.yaml"
+    assert main(["run", "--dry-run", "--config", str(config_path)]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"dataset={r.dataset} chunker={r.chunker} retriever={r.retriever} "
+        f"stemmer={r.stemmer} model={r.model}"
+        for r in results
+    ]
     files = sorted(tmp_path.glob("*.json"))
     assert len(files) == 10
     data = json.loads(files[0].read_text(encoding="utf-8"))
@@ -162,7 +174,7 @@ def test_run_grid_and_leaderboard(tmp_path: Path) -> None:
     assert raw.count(b"\n") < 40  # per-query scores: one line per metric
 
     loaded = load_results(tmp_path)
-    md = render_leaderboard(loaded, _toy_config().models)
+    md = render_leaderboard(loaded, config.models)
     assert md.startswith("# TürkRAG Leaderboard")
     assert "| hybrid |" in md
     assert "## Modeller / Models" in md
@@ -181,6 +193,29 @@ def test_cli_list_and_leaderboard(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert main(["leaderboard", "--config", str(config), "--results", str(tmp_path),
                  "--output", str(out)]) == 0  # fmt: skip
     assert out.read_text(encoding="utf-8").startswith("# TürkRAG Leaderboard")
+
+
+def test_cli_dry_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setitem(sys.modules, "turkrag.bench.runner", None)
+    args = [
+        "run",
+        "--dry-run",
+        "--config", str(REPO / "bench" / "configs" / "grid.yaml"),
+        "--chunkers", "none",
+        "--stemmers", "snowball",
+        "--retrievers", "bm25,hybrid",
+        "--models", "multilingual-e5-small",
+    ]  # fmt: skip
+    assert main(args) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "dataset=turhistquad chunker=none retriever=bm25 stemmer=snowball model=-",
+        "dataset=turhistquad chunker=none retriever=hybrid stemmer=snowball "
+        "model=multilingual-e5-small",
+    ]
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_cli_missing_config(tmp_path: Path) -> None:
