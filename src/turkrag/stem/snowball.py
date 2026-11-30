@@ -38,9 +38,7 @@ class SnowballStemmer(Stemmer):
     ) -> None:
         super().__init__(cache_size=cache_size)
         self._stemmer = snowballstemmer.stemmer("turkish")
-        self.protected_words: frozenset[str] = frozenset(
-            lower_tr(w) for w in protected_words or ()
-        )
+        self.protected_words: frozenset[str] = frozenset(lower_tr(w) for w in protected_words or ())
 
     def stem(self, word: str) -> str:
         """Stem a lowercase Turkish word.
