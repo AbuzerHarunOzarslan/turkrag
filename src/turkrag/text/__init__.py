@@ -16,6 +16,7 @@ from turkrag.text.abbreviations import Abbreviations, load_abbreviations
 from turkrag.text.casing import capitalize_tr, lower_tr, upper_tr
 from turkrag.text.normalize import normalize, search_key, strip_circumflex
 from turkrag.text.sentences import SentenceSplitter, split_sentences
+from turkrag.text.stopwords import load_stopwords
 from turkrag.text.tokenize import tokenize
 
 __all__ = [
@@ -23,6 +24,7 @@ __all__ = [
     "SentenceSplitter",
     "capitalize_tr",
     "load_abbreviations",
+    "load_stopwords",
     "lower_tr",
     "normalize",
     "search_key",
