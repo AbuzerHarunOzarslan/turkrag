@@ -195,6 +195,62 @@ def test_cli_list_and_leaderboard(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert out.read_text(encoding="utf-8").startswith("# TürkRAG Leaderboard")
 
 
+def test_leaderboard_bm25_pivot() -> None:
+    def result(
+        dataset: str, stemmer: str, chunker: str, score: float, retriever: str = "bm25"
+    ) -> dict:
+        return {
+            "dataset": dataset,
+            "retriever": retriever,
+            "stemmer": stemmer,
+            "chunker": chunker,
+            "model": "-",
+            "index_seconds": 0.0,
+            "query_ms_mean": 0.0,
+            "metrics": {"ndcg@10": score, "mrr@10": score, "recall@5": score},
+        }
+
+    results = [
+        result("first", "snowball", "sentence", 0.75),
+        result("first", "none", "none", 0.0),
+        result("first", "snowball", "none", 0.25),
+        result("first", "snowball", "sentence", 0.5),
+        result("first", "vector-only", "vector-only", 0.99, "vector"),
+        result("second", "none", "none", 0.125),
+    ]
+    markdown = render_leaderboard(iter(results))
+    first, second = markdown.split("## second")
+    pivot = first.split("**BM25:")[1].split("**En iyi")[0]
+    assert "| Stemmer | none | sentence |" in pivot
+    assert "|---|---:|---:|" in pivot
+    assert "| none | 0.0000 | – |" in pivot
+    assert "| snowball | 0.2500 | 0.7500 |" in pivot
+    assert "vector-only" not in pivot
+    assert "| none | 0.1250 |" in second
+    assert "snowball" not in second
+    assert markdown == render_leaderboard(reversed(results))
+
+
+def test_leaderboard_omits_bm25_pivot_without_bm25() -> None:
+    assert "**BM25:" not in render_leaderboard([])
+    markdown = render_leaderboard(
+        [
+            {
+                "dataset": "toy",
+                "retriever": "vector",
+                "stemmer": "none",
+                "chunker": "none",
+                "model": "trigram",
+                "index_seconds": 0.0,
+                "query_ms_mean": 0.0,
+                "metrics": {"ndcg@10": 0.5, "mrr@10": 0.5, "recall@5": 0.5},
+            }
+        ]
+    )
+    assert "**BM25:" not in markdown
+    assert "| vector |" in markdown
+
+
 def test_cli_dry_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -40,6 +40,35 @@ def _ci(result: dict[str, Any], metric: str = "ndcg@10") -> str:
     return f"{low:.3f}–{high:.3f}"
 
 
+def _bm25_pivot(rows: list[dict[str, Any]]) -> list[str]:
+    """Compare BM25 stemmers and chunkers within one dataset."""
+    bm25 = [r for r in rows if r["retriever"] == "bm25"]
+    if not bm25:
+        return []
+    chunkers = sorted({r["chunker"] for r in bm25})
+    stemmers = sorted({r["stemmer"] for r in bm25})
+    scores: dict[tuple[str, str], float] = {}
+    for r in bm25:
+        key = (r["stemmer"], r["chunker"])
+        scores[key] = max(scores.get(key, float("-inf")), r["metrics"]["ndcg@10"])
+    lines = [
+        "**BM25: kök bulucu × parçalama / Stemmer × chunker (nDCG@10):**",
+        "",
+        "*Her hücre kaydedilen en iyi skoru gösterir; – sonuç yok. / "
+        "Each cell shows the best recorded score; – means no result.*",
+        "",
+        "| Stemmer | " + " | ".join(chunkers) + " |",
+        "|---|" + "---:|" * len(chunkers),
+    ]
+    for stemmer in stemmers:
+        cells = [
+            _fmt(scores[(stemmer, chunker)]) if (stemmer, chunker) in scores else "–"
+            for chunker in chunkers
+        ]
+        lines.append(f"| {stemmer} | " + " | ".join(cells) + " |")
+    return [*lines, ""]
+
+
 def render_leaderboard(
     results: Iterable[dict[str, Any]],
     models: Iterable[ModelSpec] = (),
@@ -105,6 +134,8 @@ def render_leaderboard(
                 f"| {r['index_seconds']:.1f} | {r['query_ms_mean']:.1f} |"
             )
         lines.append("")
+
+        lines += _bm25_pivot(rows)
 
         # Best configuration per retriever type: the quick summary.
         lines += ["**En iyi yapılandırmalar / Best per retriever:**", ""]
