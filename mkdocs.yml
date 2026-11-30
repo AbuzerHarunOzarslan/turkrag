@@ -48,3 +48,7 @@ nav:
       - turkrag.bench: api/bench.md
   - Katkı:
       - İlk katkı için uygun işler: good-first-issues.md
+
+# Blog drafts live in the repo but are not published on the site.
+exclude_docs: |
+  blog/
