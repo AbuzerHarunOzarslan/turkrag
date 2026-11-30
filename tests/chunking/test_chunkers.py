@@ -240,6 +240,21 @@ def test_custom_length_function_limits_words() -> None:
     ]
 
 
+def test_length_function_is_keyword_only_and_in_repr() -> None:
+    splitter = SentenceSplitter()
+    # v0.1.0 positional order (max_chars, overlap_sentences, splitter) still works.
+    assert SentenceChunker(100, 0, splitter).splitter is splitter
+    assert ParagraphChunker(100, 0, splitter).splitter is splitter
+    with pytest.raises(TypeError):
+        SentenceChunker(100, 0, splitter, len)  # type: ignore[misc]
+
+    def words(value: str) -> int:
+        return len(value.split())
+
+    assert repr(SentenceChunker()) == "SentenceChunker(max_chars=800, overlap_sentences=0)"
+    assert "length_function=words" in repr(ParagraphChunker(length_function=words))
+
+
 def test_registry() -> None:
     assert {"sentence", "paragraph", "window"} <= set(chunkers.names())
     assert isinstance(get_chunker("Sentence", max_chars=100), SentenceChunker)

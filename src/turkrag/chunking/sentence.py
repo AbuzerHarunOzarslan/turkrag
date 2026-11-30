@@ -10,6 +10,7 @@ from turkrag.chunking.base import (
     Chunker,
     _check_non_negative,
     _check_positive,
+    _length_repr,
     register_chunker,
 )
 from turkrag.text.sentences import SentenceSplitter
@@ -25,7 +26,8 @@ class SentenceChunker(Chunker):
     a chunk on its own (so ``max_chars`` is a soft limit).
 
     Args:
-        max_chars: Maximum chunk length in characters.
+        max_chars: Maximum chunk length, measured with ``length_function``
+            (characters by default).
         overlap_sentences: Number of trailing sentences of a chunk repeated at
             the start of the next one (only if they fit within ``max_chars``).
         length_function: Measure chunk size with this function instead of
@@ -42,8 +44,9 @@ class SentenceChunker(Chunker):
         self,
         max_chars: int = 800,
         overlap_sentences: int = 0,
-        length_function: Callable[[str], int] = len,
         splitter: SentenceSplitter | None = None,
+        *,
+        length_function: Callable[[str], int] = len,
     ) -> None:
         super().__init__(splitter)
         _check_positive("max_chars", max_chars)
@@ -74,5 +77,6 @@ class SentenceChunker(Chunker):
     def __repr__(self) -> str:
         return (
             f"SentenceChunker(max_chars={self.max_chars}, "
-            f"overlap_sentences={self.overlap_sentences})"
+            f"overlap_sentences={self.overlap_sentences}"
+            f"{_length_repr(self.length_function)})"
         )

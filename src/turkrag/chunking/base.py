@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -137,3 +137,11 @@ def _check_positive(name: str, value: int) -> None:
 def _check_non_negative(name: str, value: int) -> None:
     if value < 0:
         raise ValueError(f"{name} must be >= 0, got {value}")
+
+
+def _length_repr(length_function: Callable[[str], int]) -> str:
+    """``repr`` fragment for a custom ``length_function`` (empty for ``len``)."""
+    if length_function is len:
+        return ""
+    name = getattr(length_function, "__name__", type(length_function).__name__)
+    return f", length_function={name}"
