@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `turkrag-bench run --dry-run` prints the selected benchmark cells without loading datasets or models or writing results.
+
 ### Security
 - `turkrag-bench` refuses model cards that set `trust_remote_code` unless `TURKRAG_ALLOW_REMOTE_CODE=1` is set.
 - `SECURITY.md` with private vulnerability reporting.

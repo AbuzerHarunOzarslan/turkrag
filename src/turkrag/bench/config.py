@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -144,6 +145,35 @@ class BenchConfig:
     retrievers: list[str]
     models: list[ModelSpec]
     k: int = 10
+
+    def retriever_steps(
+        self, stemmers: Sequence[str]
+    ) -> Iterator[tuple[str, str, ModelSpec | None]]:
+        """Iterate the index builds and hybrid combinations for one chunker.
+
+        Hybrid needs both component indexes even when only hybrid is selected.
+        A step produces a result when its retriever is in ``self.retrievers``.
+
+        Args:
+            stemmers: Configured stemmers for a preview, or available stemmers
+                after the runner checks optional dependencies.
+
+        Yields:
+            Retriever name, stemmer name (``"-"`` for vector), and model card
+            (``None`` for BM25), in execution order.
+        """
+        if "bm25" in self.retrievers or "hybrid" in self.retrievers:
+            for name in stemmers:
+                yield "bm25", name, None
+        if "vector" in self.retrievers or "hybrid" in self.retrievers:
+            for model in self.models:
+                yield "vector", "-", model
+        if "hybrid" in self.retrievers:
+            # Hybrid pairs the cached indexes, keyed by stemmer and model name.
+            models_by_name = {model.name: model for model in self.models}
+            for name in dict.fromkeys(stemmers):
+                for model in models_by_name.values():
+                    yield "hybrid", name, model
 
     def filter(
         self,

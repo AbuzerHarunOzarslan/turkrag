@@ -195,7 +195,7 @@ def _make_embedder(spec: ModelSpec) -> Embedder:
     )
 
 
-def run_grid(  # noqa: PLR0912 - one loop per grid axis reads best inline
+def run_grid(
     config: BenchConfig,
     output_dir: Path,
     limit_queries: int | None = None,
@@ -222,8 +222,6 @@ def run_grid(  # noqa: PLR0912 - one loop per grid axis reads best inline
     results: list[RunResult] = []
     env = _environment()
     embedders: dict[str, Embedder] = {}
-    use_bm25 = bool({"bm25", "hybrid"} & set(config.retrievers))
-    use_vector = bool({"vector", "hybrid"} & set(config.retrievers))
     stemmer_names = []
     for name in config.stemmers:
         try:
@@ -271,33 +269,31 @@ def run_grid(  # noqa: PLR0912 - one loop per grid axis reads best inline
             log(f"## chunker {spec.id}: {len(texts)} chunks ({chunk_s:.2f}s)")
 
             bm25: dict[str, tuple[BM25Retriever, float]] = {}
-            if use_bm25:
-                for name in stemmer_names:
+            vectors: dict[str, tuple[VectorRetriever, float]] = {}
+            for kind, name, model in config.retriever_steps(stemmer_names):
+                retriever: Retriever
+                if model is None:
                     stemmer = get_stemmer(name)  # fresh instance: no word cache carried over
                     t0 = time.perf_counter()
-                    bm25[name] = (BM25Retriever(texts, stemmer=stemmer), time.perf_counter() - t0)
-                    if "bm25" in config.retrievers:
-                        retriever, build_s = bm25[name]
-                        record(dataset_name, spec.id, "bm25", name, "-", retriever, ids, data,
-                               chunk_s + build_s)  # fmt: skip
-
-            vectors: dict[str, tuple[VectorRetriever, float]] = {}
-            if use_vector:
-                for model in config.models:
+                    bm = BM25Retriever(texts, stemmer=stemmer)
+                    build_s = time.perf_counter() - t0
+                    bm25[name] = bm, build_s
+                    retriever = bm
+                elif kind == "vector":
                     if model.name not in embedders:
                         log(f"  loading model {model.model_id}")
                         embedders[model.name] = embedder_factory(model)
                     t0 = time.perf_counter()
                     vec = VectorRetriever(texts, embedding_model=embedders[model.name])
-                    vectors[model.name] = (vec, time.perf_counter() - t0)
-                    if "vector" in config.retrievers:
-                        record(dataset_name, spec.id, "vector", "-", model.name, vec, ids, data,
-                               chunk_s + vectors[model.name][1])  # fmt: skip
-
-            if "hybrid" in config.retrievers:
-                for s_name, (bm, bm_s) in bm25.items():
-                    for m_name, (vec, vec_s) in vectors.items():
-                        hybrid = HybridRetriever([bm, vec])
-                        record(dataset_name, spec.id, "hybrid", s_name, m_name, hybrid, ids,
-                               data, chunk_s + bm_s + vec_s)  # fmt: skip
+                    build_s = time.perf_counter() - t0
+                    vectors[model.name] = vec, build_s
+                    retriever = vec
+                else:
+                    bm, bm_s = bm25[name]
+                    vec, vec_s = vectors[model.name]
+                    retriever = HybridRetriever([bm, vec])
+                    build_s = bm_s + vec_s
+                if kind in config.retrievers:
+                    record(dataset_name, spec.id, kind, name, model.name if model else "-",
+                           retriever, ids, data, chunk_s + build_s)  # fmt: skip
     return results
