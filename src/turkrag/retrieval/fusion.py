@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, Literal
 
 from turkrag.retrieval.base import Retriever, SearchResult, TextLike, _check_k, register_retriever
 from turkrag.retrieval.bm25 import BM25Retriever
@@ -12,7 +12,7 @@ from turkrag.retrieval.embeddings import EmbedderLike
 from turkrag.retrieval.vector import DEFAULT_EMBEDDING_MODEL, VectorRetriever
 from turkrag.stem.base import StemmerLike
 
-__all__ = ["HybridRetriever", "reciprocal_rank_fusion"]
+__all__ = ["HybridRetriever", "reciprocal_rank_fusion", "weighted_score_fusion"]
 
 
 def reciprocal_rank_fusion(
@@ -52,19 +52,57 @@ def reciprocal_rank_fusion(
     return sorted(scores.items(), key=lambda item: -item[1])
 
 
+def weighted_score_fusion(
+    scored: Sequence[Sequence[tuple[int, float]]],
+    weights: Sequence[float] | None = None,
+) -> list[tuple[int, float]]:
+    """Fuse retrieved ``(doc_id, score)`` lists after per-list min-max scaling.
+
+    Each retriever's scores are mapped to ``0..1`` over its own returned set;
+    a document missing from a list gets no contribution from it. The scaled
+    scores are multiplied by ``weights`` and summed. A retriever whose scores
+    are all equal contributes its weight to each returned document.
+
+    Args:
+        scored: One scored result list per retriever.
+        weights: Optional weight per retriever (default: all 1.0).
+
+    Returns:
+        ``(doc_id, score)`` pairs sorted by decreasing fused score; ties keep
+        the order of first appearance.
+    """
+    if weights is None:
+        weights = [1.0] * len(scored)
+    if len(weights) != len(scored):
+        raise ValueError(f"Got {len(weights)} weights for {len(scored)} retrievers")
+    scores: dict[int, float] = defaultdict(float)
+    for entries, weight in zip(scored, weights, strict=True):
+        if not entries:
+            continue
+        values = [score for _, score in entries]
+        low, high = min(values), max(values)
+        span = high - low
+        for doc_id, score in entries:
+            scaled = 1.0 if span == 0 else (score - low) / span
+            scores[doc_id] += weight * scaled
+    return sorted(scores.items(), key=lambda item: -item[1])
+
+
 @register_retriever("hybrid")
 class HybridRetriever(Retriever):
-    """Combine several retrievers over the same corpus with Reciprocal Rank Fusion.
+    """Combine several retrievers over the same corpus with rank or score fusion.
 
     The usual setup is stem-aware BM25 (good at exact names, numbers and rare
     words) plus dense vectors (good at paraphrases); build it with
-    :meth:`from_texts`.
+    :meth:`from_texts`. ``fusion="rrf"`` uses reciprocal rank fusion;
+    ``fusion="weighted"`` uses min-max normalized score fusion.
 
     Args:
         retrievers: Retrievers indexed over the *same* texts in the same order.
-        weights: Optional RRF weight per retriever.
+        weights: Optional weight per retriever (RRF or weighted fusion).
         rrf_k: RRF smoothing constant.
         candidate_k: How many results to take from each retriever before fusion.
+        fusion: ``"rrf"`` (default) or ``"weighted"`` min-max score fusion.
 
     Examples:
         >>> from turkrag.retrieval import BM25Retriever
@@ -80,7 +118,10 @@ class HybridRetriever(Retriever):
         weights: Sequence[float] | None = None,
         rrf_k: int = 60,
         candidate_k: int = 50,
+        fusion: Literal["rrf", "weighted"] = "rrf",
     ) -> None:
+        if fusion not in ("rrf", "weighted"):
+            raise ValueError(f"fusion must be 'rrf' or 'weighted', got {fusion!r}")
         if not retrievers:
             raise ValueError("HybridRetriever needs at least one retriever")
         first = retrievers[0]
@@ -95,6 +136,7 @@ class HybridRetriever(Retriever):
         self.weights = list(weights) if weights is not None else None
         self.rrf_k = rrf_k
         self.candidate_k = candidate_k
+        self.fusion = fusion
 
     @classmethod
     def from_texts(  # type: ignore[override]
@@ -108,8 +150,9 @@ class HybridRetriever(Retriever):
         candidate_k: int = 50,
         bm25_kwargs: Mapping[str, Any] | None = None,
         vector_kwargs: Mapping[str, Any] | None = None,
+        fusion: Literal["rrf", "weighted"] = "rrf",
     ) -> HybridRetriever:
-        """Build BM25 + vector retrieval over ``texts`` and fuse them with RRF.
+        """Build BM25 + vector retrieval over ``texts`` and fuse the results.
 
         Args:
             texts: Documents (strings or chunks).
@@ -119,6 +162,7 @@ class HybridRetriever(Retriever):
             weights: ``(bm25_weight, vector_weight)``; default equal weights.
             rrf_k: RRF smoothing constant.
             candidate_k: Results taken from each retriever before fusion.
+            fusion: ``"rrf"`` (default) or ``"weighted"`` min-max score fusion.
             bm25_kwargs: Extra :class:`BM25Retriever` arguments (``k1``, ``b``...).
             vector_kwargs: Extra :class:`VectorRetriever` arguments
                 (``query_prefix``, ``device``...).
@@ -130,7 +174,13 @@ class HybridRetriever(Retriever):
         vector = VectorRetriever(
             texts, metadatas, embedding_model=embedding_model, **dict(vector_kwargs or {})
         )
-        return cls([bm25, vector], weights=weights, rrf_k=rrf_k, candidate_k=candidate_k)
+        return cls(
+            [bm25, vector],
+            weights=weights,
+            rrf_k=rrf_k,
+            candidate_k=candidate_k,
+            fusion=fusion,
+        )
 
     def search(self, query: str, k: int = 5) -> list[SearchResult]:
         """Search every retriever and fuse their rankings.
@@ -140,14 +190,14 @@ class HybridRetriever(Retriever):
             k: Maximum number of results.
 
         Returns:
-            Results sorted by decreasing RRF score.
+            Results sorted by decreasing fused score.
         """
         _check_k(k)
-        rankings = [
-            [r.index for r in retriever.search(query, k=max(k, self.candidate_k))]
+        scored = [
+            [(r.index, r.score) for r in retriever.search(query, k=max(k, self.candidate_k))]
             for retriever in self.retrievers
         ]
-        return self._fuse(rankings, k)
+        return self._fuse(scored, k)
 
     def search_many(self, queries: Any, k: int = 5) -> list[list[SearchResult]]:
         """Batched hybrid search (uses each retriever's batched search).
@@ -167,14 +217,18 @@ class HybridRetriever(Retriever):
         ]
         out = []
         for qi in range(len(queries)):
-            rankings = [[r.index for r in results[qi]] for results in per_retriever]
-            out.append(self._fuse(rankings, k))
+            scored = [[(r.index, r.score) for r in results[qi]] for results in per_retriever]
+            out.append(self._fuse(scored, k))
         return out
 
-    def _fuse(self, rankings: list[list[int]], k: int) -> list[SearchResult]:
-        fused = reciprocal_rank_fusion(rankings, k=self.rrf_k, weights=self.weights)
+    def _fuse(self, scored: list[list[tuple[int, float]]], k: int) -> list[SearchResult]:
+        if self.fusion == "weighted":
+            fused = weighted_score_fusion(scored, weights=self.weights)
+        else:
+            rankings = [[doc_id for doc_id, _ in entries] for entries in scored]
+            fused = reciprocal_rank_fusion(rankings, k=self.rrf_k, weights=self.weights)
         return [self._result(doc_id, score) for doc_id, score in fused[:k]]
 
     def __repr__(self) -> str:
         inner = ", ".join(repr(r) for r in self.retrievers)
-        return f"HybridRetriever([{inner}], rrf_k={self.rrf_k})"
+        return f"HybridRetriever([{inner}], rrf_k={self.rrf_k}, fusion={self.fusion!r})"
