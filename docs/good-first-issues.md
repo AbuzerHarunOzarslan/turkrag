@@ -8,6 +8,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 1. Eksik Türkçe kısaltmalar eklenmesi / Add missing Turkish abbreviations
 
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/1
+
 **Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, text
 
 **Ne yapılacak?**  
@@ -30,6 +32,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 ---
 
 ## 2. Türkçe stopword listesi paketlenmesi / Ship a Turkish stopword list
+
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/2
 
 **Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, retrieval
 
@@ -57,6 +61,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 3. Yapışık cümleleri ayırma seçeneği / Optional splitting of glued sentences
 
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/3
+
 **Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, text
 
 **Ne yapılacak?**  
@@ -79,6 +85,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 ---
 
 ## 4. MarkdownHeaderChunker eklenmesi / Add MarkdownHeaderChunker
+
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/4
 
 **Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, chunking
 
@@ -105,6 +113,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 5. Chunker'lar için length_function parametresi / length_function parameter for chunkers
 
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/5
+
 **Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, chunking
 
 **Ne yapılacak?**  
@@ -129,6 +139,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 ---
 
 ## 6. SemanticChunker eklenmesi / Add SemanticChunker
+
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/6
 
 **Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, chunking
 
@@ -155,6 +167,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 7. Chunk JSON serileştirme / Chunk.to_dict() and Chunk.from_dict()
 
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/7
+
 **Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, chunking
 
 **Ne yapılacak?**  
@@ -177,6 +191,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 ---
 
 ## 8. SnowballStemmer için protected_words / protected_words for SnowballStemmer
+
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/8
 
 **Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, stem
 
@@ -201,6 +217,8 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 9. Ağırlıklı skor füzyonu / Weighted score fusion alternative to RRF
 
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/9
+
 **Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, retrieval
 
 **Ne yapılacak?**  
@@ -224,7 +242,9 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 10. Benchmark'a BAAI/bge-m3 eklenmesi / Add BAAI/bge-m3 to benchmark
 
-**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, bench
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/10
+
+**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, benchmark
 
 **Ne yapılacak?**  
 `bench/configs/models/` altına `bge-m3.yaml` oluşturun (keys: `name, model_id, query_prefix, document_prefix, batch_size, model_kwargs, license, params_millions, notes`). Lisansı Hugging Face sayfasından doğrulayın. `turkrag-bench run --models bge-m3` çalıştırın, sonuçları commit edin.
@@ -250,7 +270,9 @@ Good first issues for contributors new to TürkRAG. Claim an issue by commenting
 
 ## 11. Benchmark'a ytu-ce-cosmos/turkish-e5-large eklenmesi / Add ytu-ce-cosmos/turkish-e5-large to benchmark
 
-**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, bench
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/11
+
+**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, benchmark
 
 **Ne yapılacak?**  
 Madde 10 ile aynı adımlar: `turkish-e5-large.yaml` oluşturun, lisansı kontrol edin, `turkrag-bench run --models turkish-e5-large` çalıştırın, sonuçları commit edin.
@@ -275,7 +297,9 @@ Madde 10 ile aynı adımlar: `turkish-e5-large.yaml` oluşturun, lisansı kontro
 
 ## 12. TR-MTEB'den yeni veri seti / Add another Turkish retrieval dataset from TR-MTEB
 
-**Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, bench
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/12
+
+**Zorluk / Difficulty:** orta / medium · **Etiketler / Labels:** good first issue, benchmark
 
 **Ne yapılacak?**  
 TR-MTEB'deki herhangi bir Türkçe retrieval veri setini seçin (contributor belirler). Lisansını doğrulayın. `src/turkrag/bench/datasets.py`'a `@register_dataset("name", info)` ekleyin, `bench/datasets/<name>.md` data card yazın. `load_mteb_retrieval` loader'ını kullanın.
@@ -300,7 +324,9 @@ TR-MTEB'deki herhangi bir Türkçe retrieval veri setini seçin (contributor bel
 
 ## 13. Leaderboard'a stemmer etkisi pivot tablosu / Leaderboard: stemmer effect pivot table
 
-**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, bench
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/13
+
+**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, benchmark
 
 **Ne yapılacak?**  
 `src/turkrag/bench/leaderboard.py` içindeki `render_leaderboard()` fonksiyonuna BM25 nDCG@10 skorlarını **stemmer × chunker** pivot tablo olarak ekleyin (satır: stemmer, sütun: chunker, hücre: nDCG@10).
@@ -323,7 +349,9 @@ TR-MTEB'deki herhangi bir Türkçe retrieval veri setini seçin (contributor bel
 
 ## 14. turkrag-bench dry-run modu / turkrag-bench run --dry-run
 
-**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, bench
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/14
+
+**Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, benchmark
 
 **Ne yapılacak?**  
 CLI'ye `--dry-run` bayrağı ekleyin (`src/turkrag/bench/cli.py`). Bu modda model/data yüklenmeden, çalıştırılacak grid hücreleri (dataset × chunker × stemmer × retriever × model) konsola yazdırılsın.
@@ -347,6 +375,8 @@ CLI'ye `--dry-run` bayrağı ekleyin (`src/turkrag/bench/cli.py`). Bu modda mode
 ---
 
 ## 15. LlamaIndex rehber sayfası ve örnek / LlamaIndex guide page + example
+
+**Issue:** https://github.com/AbuzerHarunOzarslan/turkrag/issues/15
 
 **Zorluk / Difficulty:** kolay / easy · **Etiketler / Labels:** good first issue, docs, integrations
 
