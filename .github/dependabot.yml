@@ -1,0 +1,11 @@
+# Security updates for Python dependencies are enabled in the repository settings.
+# This file additionally keeps the GitHub Actions used by the workflows up to date.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

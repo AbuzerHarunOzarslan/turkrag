@@ -14,12 +14,23 @@ adding one such file::
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-__all__ = ["BenchConfig", "ChunkerSpec", "ModelSpec", "load_config", "load_model_specs"]
+__all__ = [
+    "REMOTE_CODE_ENV",
+    "BenchConfig",
+    "ChunkerSpec",
+    "ModelSpec",
+    "load_config",
+    "load_model_specs",
+]
+
+#: Environment variable that must be ``1`` before a model card may use ``trust_remote_code``.
+REMOTE_CODE_ENV = "TURKRAG_ALLOW_REMOTE_CODE"
 
 
 def _read_yaml(path: Path) -> Any:
@@ -104,6 +115,13 @@ class ModelSpec:
             raise ValueError(f"{source}: unknown keys {sorted(unknown)}")
         if not re.fullmatch(r"[A-Za-z0-9._-]+", str(data["name"])):
             raise ValueError(f"{source}: name may only contain letters, digits, '.', '_', '-'")
+        kwargs = data.get("model_kwargs") or {}
+        if kwargs.get("trust_remote_code") and os.environ.get(REMOTE_CODE_ENV) != "1":
+            # A model card can arrive in a pull request; never run its remote code silently.
+            raise ValueError(
+                f"{source}: trust_remote_code runs code downloaded from the model hub. "
+                f"Review the model, then set {REMOTE_CODE_ENV}=1 to allow it."
+            )
         return cls(**data)
 
 

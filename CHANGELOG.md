@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Security
+- `turkrag-bench` refuses model cards that set `trust_remote_code` unless `TURKRAG_ALLOW_REMOTE_CODE=1` is set.
+- `SECURITY.md` with private vulnerability reporting.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.

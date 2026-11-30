@@ -108,6 +108,18 @@ def test_model_spec_validation() -> None:
         ModelSpec.from_dict({"name": "a b", "model_id": "y"})
 
 
+def test_model_card_remote_code_needs_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    card = {"name": "x", "model_id": "y", "model_kwargs": {"trust_remote_code": True}}
+    monkeypatch.delenv("TURKRAG_ALLOW_REMOTE_CODE", raising=False)
+    with pytest.raises(ValueError, match="TURKRAG_ALLOW_REMOTE_CODE=1"):
+        ModelSpec.from_dict(card)
+    monkeypatch.setenv("TURKRAG_ALLOW_REMOTE_CODE", "1")
+    assert ModelSpec.from_dict(card).model_kwargs == {"trust_remote_code": True}
+    # other kwargs need no opt-in
+    monkeypatch.delenv("TURKRAG_ALLOW_REMOTE_CODE")
+    assert ModelSpec.from_dict({"name": "x", "model_id": "y", "model_kwargs": {"device": "cpu"}})
+
+
 def test_chunker_spec_id() -> None:
     assert ChunkerSpec("none").id == "none"
     assert ChunkerSpec("sentence", {"max_chars": 300, "overlap_sentences": 1}).id == (
