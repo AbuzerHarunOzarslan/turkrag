@@ -6,11 +6,13 @@ from turkrag.retrieval import (
     BM25Retriever,
     Embedder,
     HybridRetriever,
+    SearchResult,
     VectorRetriever,
     get_embedder,
     known_prefixes,
     reciprocal_rank_fusion,
     retrievers,
+    weighted_score_fusion,
 )
 
 from .conftest import TrigramEmbedder
@@ -130,6 +132,57 @@ def test_rrf_validation() -> None:
 def test_rrf_empty() -> None:
     assert reciprocal_rank_fusion([]) == []
     assert reciprocal_rank_fusion([[], []]) == []
+
+
+# ------------------------------------------------------------------ weighted fusion
+
+
+class FixedScores:
+    """Minimal retriever double with known per-document scores."""
+
+    def __init__(self, texts: list[str], scores: dict[int, float]) -> None:
+        self.texts = texts
+        self.metadatas: list[dict[str, object]] = [{} for _ in texts]
+        self.scores = scores
+
+    def search(self, query: str, k: int = 5) -> list[SearchResult]:
+        results = [
+            SearchResult(text=self.texts[i], score=score, index=i, metadata={})
+            for i, score in sorted(self.scores.items())
+        ]
+        return results[:k]
+
+
+def test_weighted_score_fusion_normalizes_before_summing() -> None:
+    texts = ["a", "b", "c"]
+    first = FixedScores(texts, {0: 10.0, 1: 0.0, 2: 5.0})
+    second = FixedScores(texts, {0: 1.0, 1: 2.0, 2: 3.0})
+    hybrid = HybridRetriever([first, second], weights=[1.0, 1.5], fusion="weighted")
+    results = hybrid.search("anything", k=3)
+    assert [r.index for r in results] == [2, 0, 1]
+    assert [r.score for r in results] == pytest.approx([2.0, 1.0, 0.75])
+
+
+def test_weighted_score_fusion_helper_validation() -> None:
+    with pytest.raises(ValueError, match="weights"):
+        weighted_score_fusion([[(0, 1.0)]], weights=[1.0, 2.0])
+    assert weighted_score_fusion([]) == []
+
+
+def test_weighted_score_fusion_equal_scores_contribute_full_weight() -> None:
+    assert weighted_score_fusion([[(0, 4.0), (1, 4.0)]], weights=[1.5]) == [
+        (0, 1.5),
+        (1, 1.5),
+    ]
+    assert weighted_score_fusion([[(2, 7.0)]], weights=[2.0]) == [(2, 2.0)]
+
+
+def test_hybrid_repr_shows_fusion_mode() -> None:
+    texts = ["a", "b"]
+    first = FixedScores(texts, {0: 1.0, 1: 0.0})
+    second = FixedScores(texts, {0: 0.0, 1: 1.0})
+    hybrid = HybridRetriever([first, second], fusion="weighted")
+    assert "fusion='weighted'" in repr(hybrid)
 
 
 # ------------------------------------------------------------------ HybridRetriever

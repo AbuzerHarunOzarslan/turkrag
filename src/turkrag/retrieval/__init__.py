@@ -17,7 +17,11 @@ from turkrag.retrieval.embeddings import (
     get_embedder,
     known_prefixes,
 )
-from turkrag.retrieval.fusion import HybridRetriever, reciprocal_rank_fusion
+from turkrag.retrieval.fusion import (
+    HybridRetriever,
+    reciprocal_rank_fusion,
+    weighted_score_fusion,
+)
 from turkrag.retrieval.vector import VectorRetriever
 
 __all__ = [
@@ -33,4 +37,5 @@ __all__ = [
     "reciprocal_rank_fusion",
     "register_retriever",
     "retrievers",
+    "weighted_score_fusion",
 ]
