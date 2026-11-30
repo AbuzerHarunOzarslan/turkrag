@@ -19,10 +19,10 @@ def test_sections_do_not_overlap() -> None:
 
 def test_extend_returns_new_instance() -> None:
     base = load_abbreviations()
-    extended = base.extend(nonfinal=["Yön."], final=["vsg"])
-    assert "yön" in extended.nonfinal
+    extended = base.extend(nonfinal=["Tes."], final=["vsg"])
+    assert "tes" in extended.nonfinal
     assert "vsg" in extended.final
-    assert "yön" not in base.nonfinal
+    assert "tes" not in base.nonfinal
 
 
 def test_from_lines_parses_format() -> None:
