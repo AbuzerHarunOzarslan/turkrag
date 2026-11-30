@@ -28,6 +28,19 @@ turkrag-bench run --models multilingual-e5-small --retrievers bm25,hybrid
 turkrag-bench leaderboard
 ```
 
+## İki sonucu karşılaştırmak (anlamlılık)
+
+Her sonuç dosyası soru başına nDCG@10, MRR@10 ve Recall@5 skorlarını (`per_query`) da içerir. `turkrag-bench compare A B`, iki sonucu **eşli bootstrap** ile karşılaştırır: sorular 10.000 kez yerine konarak yeniden örneklenir (sabit tohum). Komut ortalama farkı, %95 güven aralığını ve iki yönlü p değerini yazdırır.
+
+```bash
+turkrag-bench compare \
+  turhistquad__window-2-1__hybrid__zemberek__multilingual-e5-base \
+  turhistquad__sentence-300-0__vector__-__multilingual-e5-base
+# --metric mrr@10 · --resamples 10000 · --seed 1 · --json
+```
+
+Liderlik tablosundaki güven aralıklarının çakışıp çakışmadığına bakmak, anlamlılık testi yerine geçmez. Çok sayıda karşılaştırma yapıyorsanız p değerlerini düzeltin (`turkrag.bench.stats.holm`). v0.1.0 bulguları: [bench/FINDINGS.md](https://github.com/AbuzerHarunOzarslan/turkrag/blob/main/bench/FINDINGS.md).
+
 ## Ölçütler (Metrics)
 
 | Metrik | Açıklama |

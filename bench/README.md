@@ -20,6 +20,10 @@ turkrag-bench run --limit-queries 50        # hızlı deneme / quick smoke run
 turkrag-bench run                           # tam ızgara / full grid (CPU'da ~1 saat / ~1 h on CPU)
 turkrag-bench run --models multilingual-e5-small --retrievers bm25,hybrid
 turkrag-bench leaderboard                   # LEADERBOARD.md'yi yeniden üret / rebuild it
+turkrag-bench compare \
+  turhistquad__window-2-1__hybrid__zemberek__multilingual-e5-base \
+  turhistquad__sentence-300-0__vector__-__multilingual-e5-base   # eşli bootstrap / paired bootstrap
+python bench/findings.py                    # FINDINGS.md tablosu / significance table
 ```
 
 Komutları repo kök klasöründen çalıştır (varsayılan yollar `bench/...`).

@@ -49,15 +49,29 @@ sonuclar = retriever.search("Türkiye'nin en uzun nehri hangisidir?", k=5)
 
 ### İlk sonuçlar / First results
 
-TurHistQuAD (1.024 soru), belge düzeyinde nDCG@10, CPU. Tamamı: [LEADERBOARD](bench/LEADERBOARD.md).
+TurHistQuAD (1.024 soru), belge düzeyinde nDCG@10, CPU. Farklar eşli bootstrap testiyle sınandı (10.000 örnek). 24 karşılaştırmanın hepsine Holm düzeltmesi uygulandı. Parantez içindeki %95 güven aralığı düzeltilmemiş aralıktır. Bu yüzden aralığı 0'ı dışlayan bazı satırlar da, düzeltmeden sonra "fark yok" olarak işaretlendi. Ayrıntılar: [FINDINGS](bench/FINDINGS.md) · tüm satırlar: [LEADERBOARD](bench/LEADERBOARD.md).
+*Paired bootstrap, 10,000 resamples. "Significant" means Holm-adjusted p < 0.05 over all 24 comparisons; the bracketed 95% CI is uncorrected.*
 
-| Yöntem / Method | En iyi yapılandırma / Best config | nDCG@10 |
-|---|---|---:|
-| hybrid (RRF) | zemberek + multilingual-e5-base, window-2-1 | **0.573** |
-| hybrid (RRF) | prefix + multilingual-e5-small, window-2-1 | 0.567 |
-| vector | multilingual-e5-base, sentence-300-0 | 0.564 |
-| bm25 | zemberek, sentence-300-1 | 0.553 |
-| bm25 | kök bulmasız / no stemming, sentence-300-1 | 0.523 |
+| Karşılaştırma / Comparison | Fark / Difference (nDCG@10) | Sonuç / Result |
+|---|---:|---|
+| Cümle tabanlı parçalama vs bütün belge (BM25) / sentence chunking vs whole documents | +0.083 [+0.072, +0.094] | **anlamlı / significant** |
+| Parçalama vs bütün belge (vektör, e5-base) / chunking vs whole documents (vector) | +0.064 [+0.054, +0.075] | **anlamlı / significant** |
+| BM25 + kök bulma vs kök bulmasız (3 kök bulucu × 4 chunker) / stemming vs none | +0.016 … +0.035 | **12/12 anlamlı / significant** |
+| multilingual-e5-base vs bert-base-turkish-nli-stsb (vektör) | +0.114 [+0.101, +0.128] | **anlamlı / significant** |
+| multilingual-e5-base vs multilingual-e5-small (vektör) | +0.015 [+0.008, +0.022] | **anlamlı / significant** |
+| Zemberek vs Snowball (BM25) | +0.009 [+0.003, +0.017] | fark yok / no difference |
+| Önek vs Snowball (BM25) / prefix vs Snowball | +0.003 [−0.005, +0.010] | fark yok / no difference |
+| Cümle örtüşmesi / sentence overlap (sentence-300-1 vs 300-0) | +0.002 [−0.001, +0.005] | fark yok / no difference |
+| En iyi hibrit vs en iyi vektör / best hybrid vs best vector (0.573 vs 0.564) | +0.009 [+0.001, +0.016] | fark yok / no difference |
+| En iyi vektör vs en iyi BM25 / best vector vs best BM25 (0.564 vs 0.553) | +0.011 [+0.000, +0.022] | fark yok / no difference |
+
+Kısaca, bu veride parçalama, kök bulma ve model seçimi fark yaratıyor; hibrit arama ve kök bulucunun türü ise fark yaratmıyor. Kök bulmalı BM25 (sorgu başına 2.8 ms) e5-base ile vektör aramayla (57 ms) aynı düzeyde.
+*In short: chunking, stemming and model choice matter; hybrid search and the choice of stemmer make no measurable difference on this data. Stemmed BM25 (2.8 ms/query) is on par with e5-base vector search (57 ms/query).*
+
+**Sınırlılıklar / Limitations:**
+- Tek veri kümesi (tarih ve teknoloji metinleri). *Single dataset.*
+- Her sorunun iki ilgili belgesinden biri birkaç kelimelik kısa cevap metni; bu, kelime eşleşmesini kayırabilir. *One relevant document per query is a short answer string, which may favour lexical matching.*
+- Yalnızca retrieval ölçüldü. Dört açık model CPU'da çalıştırıldı; BM25 ve RRF parametreleri ayarlanmadı. *Retrieval only, four open models on CPU, untuned BM25/RRF parameters.*
 
 ### Katkı
 

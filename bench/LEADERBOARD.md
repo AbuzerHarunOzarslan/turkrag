@@ -5,6 +5,7 @@
 Uçtan uca Türkçe retrieval benchmark'ı: chunker × kök bulucu × arama yöntemi × embedding modeli. *End-to-end Turkish retrieval benchmark: chunker × stemmer × retriever × embedding model.*
 
 - **Metrikler / Metrics:** nDCG@10 (sıralama ölçütü / primary), MRR@10, Recall@5 — belge düzeyinde; bir belgenin sırası en iyi parçasının sırasıdır (max-pooling).
+- **%95 GA / 95% CI:** nDCG@10 için soruların yeniden örneklenmesiyle (bootstrap, 10.000 örnek) bulunan güven aralığı. İki satırın farkının anlamlı olup olmadığını aralıkların çakışmasına bakarak değil, `turkrag-bench compare A B` ile sınayın. *Bootstrap over queries; test differences with `turkrag-bench compare`, not by comparing intervals.*
 - **İndeks / Index (s):** parçalama + indeks kurma süresi (model yükleme hariç).
 - **Sorgu / Query (ms):** tek sorgu ortalama gecikmesi, CPU.
 - Yeniden üretmek / Reproduce: `turkrag-bench run` (bkz. [bench/README.md](README.md)).
@@ -13,110 +14,110 @@ Uçtan uca Türkçe retrieval benchmark'ı: chunker × kök bulucu × arama yön
 
 *Turkish reading-comprehension QA (THQuAD; history and technology texts) as retrieval. Each question has two relevant documents: its context passage and the short answer string.* Kaynak / Source: [mteb/TurHistQuadRetrieval](https://huggingface.co/datasets/mteb/TurHistQuadRetrieval) · Lisans / License: **MIT** · 1024 sorgu / queries · Veri kartı / data card: [bench/datasets/turhistquad.md](datasets/turhistquad.md)
 
-| # | Retriever | Stemmer | Model | Chunker | nDCG@10 | MRR@10 | Recall@5 | Index (s) | Query (ms) |
-|---:|---|---|---|---|---:|---:|---:|---:|---:|
-| 1 | hybrid | zemberek | multilingual-e5-base | window-2-1 | 0.5730 | 0.8291 | 0.5225 | 96.4 | 60.7 |
-| 2 | hybrid | prefix | multilingual-e5-base | window-2-1 | 0.5722 | 0.8297 | 0.5244 | 88.3 | 60.7 |
-| 3 | hybrid | zemberek | multilingual-e5-base | sentence-300-0 | 0.5716 | 0.8231 | 0.5273 | 80.4 | 62.0 |
-| 4 | hybrid | zemberek | multilingual-e5-base | sentence-300-1 | 0.5706 | 0.8239 | 0.5234 | 76.7 | 61.4 |
-| 5 | hybrid | prefix | multilingual-e5-base | sentence-300-0 | 0.5700 | 0.8215 | 0.5264 | 68.5 | 52.0 |
-| 6 | hybrid | prefix | multilingual-e5-base | sentence-300-1 | 0.5682 | 0.8190 | 0.5244 | 68.3 | 60.1 |
-| 7 | hybrid | snowball | multilingual-e5-base | sentence-300-0 | 0.5674 | 0.8180 | 0.5269 | 69.5 | 60.3 |
-| 8 | hybrid | prefix | multilingual-e5-small | window-2-1 | 0.5670 | 0.8288 | 0.5171 | 27.2 | 26.7 |
-| 9 | hybrid | snowball | multilingual-e5-base | window-2-1 | 0.5669 | 0.8193 | 0.5205 | 89.0 | 61.2 |
-| 10 | hybrid | zemberek | multilingual-e5-small | window-2-1 | 0.5662 | 0.8191 | 0.5200 | 35.3 | 26.4 |
-| 11 | hybrid | snowball | multilingual-e5-base | sentence-300-1 | 0.5659 | 0.8178 | 0.5244 | 69.0 | 60.9 |
-| 12 | hybrid | zemberek | multilingual-e5-small | sentence-300-1 | 0.5655 | 0.8185 | 0.5190 | 29.5 | 26.4 |
-| 13 | hybrid | prefix | multilingual-e5-small | sentence-300-1 | 0.5653 | 0.8230 | 0.5171 | 21.2 | 26.2 |
-| 14 | hybrid | zemberek | multilingual-e5-small | sentence-300-0 | 0.5648 | 0.8131 | 0.5220 | 35.1 | 26.1 |
-| 15 | vector | - | multilingual-e5-base | sentence-300-0 | 0.5644 | 0.8166 | 0.5142 | 68.3 | 63.2 |
-| 16 | hybrid | prefix | multilingual-e5-small | sentence-300-0 | 0.5638 | 0.8155 | 0.5171 | 23.2 | 20.3 |
-| 17 | hybrid | snowball | multilingual-e5-small | sentence-300-1 | 0.5630 | 0.8185 | 0.5190 | 21.9 | 26.1 |
-| 18 | vector | - | multilingual-e5-base | sentence-300-1 | 0.5622 | 0.8140 | 0.5112 | 68.1 | 56.5 |
-| 19 | hybrid | none | multilingual-e5-base | window-2-1 | 0.5611 | 0.8152 | 0.5186 | 88.3 | 61.3 |
-| 20 | hybrid | snowball | multilingual-e5-small | window-2-1 | 0.5611 | 0.8162 | 0.5156 | 27.9 | 26.9 |
-| 21 | hybrid | snowball | multilingual-e5-small | sentence-300-0 | 0.5610 | 0.8121 | 0.5215 | 24.2 | 26.3 |
-| 22 | hybrid | none | multilingual-e5-base | sentence-300-1 | 0.5610 | 0.8135 | 0.5181 | 68.3 | 60.6 |
-| 23 | hybrid | none | multilingual-e5-base | sentence-300-0 | 0.5608 | 0.8102 | 0.5190 | 68.5 | 68.0 |
-| 24 | vector | - | multilingual-e5-base | window-2-1 | 0.5587 | 0.8124 | 0.5083 | 88.1 | 56.6 |
-| 25 | bm25 | zemberek | - | sentence-300-1 | 0.5531 | 0.7890 | 0.5181 | 8.6 | 2.8 |
-| 26 | hybrid | none | multilingual-e5-small | sentence-300-1 | 0.5528 | 0.8047 | 0.5127 | 21.2 | 26.7 |
-| 27 | hybrid | none | multilingual-e5-small | window-2-1 | 0.5526 | 0.8070 | 0.5103 | 27.2 | 27.4 |
-| 28 | vector | - | multilingual-e5-small | sentence-300-1 | 0.5522 | 0.8138 | 0.5029 | 21.0 | 22.2 |
-| 29 | hybrid | none | multilingual-e5-small | sentence-300-0 | 0.5516 | 0.8016 | 0.5151 | 23.2 | 22.0 |
-| 30 | bm25 | zemberek | - | sentence-300-0 | 0.5508 | 0.7825 | 0.5190 | 12.3 | 2.8 |
-| 31 | vector | - | multilingual-e5-small | window-2-1 | 0.5499 | 0.8120 | 0.4971 | 27.0 | 22.3 |
-| 32 | vector | - | multilingual-e5-small | sentence-300-0 | 0.5495 | 0.8066 | 0.4990 | 22.9 | 28.1 |
-| 33 | bm25 | zemberek | - | window-2-1 | 0.5473 | 0.7793 | 0.5195 | 8.4 | 3.1 |
-| 34 | bm25 | prefix | - | sentence-300-1 | 0.5461 | 0.7817 | 0.5156 | 0.2 | 2.1 |
-| 35 | bm25 | prefix | - | window-2-1 | 0.5456 | 0.7835 | 0.5151 | 0.2 | 2.4 |
-| 36 | bm25 | prefix | - | sentence-300-0 | 0.5438 | 0.7759 | 0.5146 | 0.3 | 3.1 |
-| 37 | bm25 | snowball | - | sentence-300-1 | 0.5429 | 0.7738 | 0.5117 | 0.9 | 2.2 |
-| 38 | bm25 | snowball | - | sentence-300-0 | 0.5413 | 0.7687 | 0.5107 | 1.3 | 3.0 |
-| 39 | hybrid | zemberek | bert-base-turkish-nli-stsb | window-2-1 | 0.5388 | 0.7580 | 0.5166 | 68.7 | 57.0 |
-| 40 | bm25 | snowball | - | window-2-1 | 0.5387 | 0.7668 | 0.5088 | 1.0 | 2.6 |
-| 41 | hybrid | prefix | bert-base-turkish-nli-stsb | window-2-1 | 0.5379 | 0.7586 | 0.5122 | 60.6 | 57.0 |
-| 42 | hybrid | zemberek | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5361 | 0.7533 | 0.5142 | 61.2 | 48.9 |
-| 43 | hybrid | zemberek | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5343 | 0.7478 | 0.5132 | 60.3 | 56.6 |
-| 44 | hybrid | prefix | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5335 | 0.7509 | 0.5103 | 52.9 | 57.1 |
-| 45 | hybrid | prefix | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5330 | 0.7478 | 0.5093 | 48.4 | 48.1 |
-| 46 | hybrid | snowball | bert-base-turkish-nli-stsb | window-2-1 | 0.5317 | 0.7483 | 0.5107 | 61.3 | 58.4 |
-| 47 | hybrid | snowball | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5296 | 0.7448 | 0.5073 | 53.6 | 57.3 |
-| 48 | hybrid | snowball | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5293 | 0.7415 | 0.5073 | 49.4 | 47.7 |
-| 49 | bm25 | none | - | sentence-300-1 | 0.5232 | 0.7456 | 0.4980 | 0.2 | 2.3 |
-| 50 | bm25 | none | - | window-2-1 | 0.5223 | 0.7448 | 0.4937 | 0.3 | 2.6 |
-| 51 | hybrid | none | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5221 | 0.7389 | 0.5034 | 52.9 | 57.1 |
-| 52 | hybrid | none | bert-base-turkish-nli-stsb | window-2-1 | 0.5209 | 0.7349 | 0.5044 | 60.6 | 57.6 |
-| 53 | bm25 | none | - | sentence-300-0 | 0.5208 | 0.7408 | 0.4956 | 0.3 | 3.2 |
-| 54 | hybrid | none | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5181 | 0.7287 | 0.5020 | 48.4 | 64.3 |
-| 55 | hybrid | zemberek | multilingual-e5-base | none | 0.5075 | 0.6908 | 0.4995 | 64.7 | 67.5 |
-| 56 | hybrid | zemberek | multilingual-e5-small | none | 0.5064 | 0.6961 | 0.4961 | 27.1 | 31.9 |
-| 57 | hybrid | prefix | multilingual-e5-base | none | 0.5034 | 0.6856 | 0.5005 | 56.4 | 110.9 |
-| 58 | hybrid | prefix | multilingual-e5-small | none | 0.5021 | 0.6922 | 0.4868 | 18.9 | 36.5 |
-| 59 | hybrid | snowball | multilingual-e5-base | none | 0.5012 | 0.6812 | 0.4941 | 57.2 | 63.5 |
-| 60 | vector | - | multilingual-e5-base | none | 0.5002 | 0.6964 | 0.4741 | 56.3 | 57.7 |
-| 61 | hybrid | snowball | multilingual-e5-small | none | 0.4988 | 0.6851 | 0.4927 | 19.6 | 26.0 |
-| 62 | hybrid | none | multilingual-e5-base | none | 0.4938 | 0.6726 | 0.4932 | 56.4 | 64.0 |
-| 63 | vector | - | multilingual-e5-small | none | 0.4922 | 0.7007 | 0.4580 | 18.8 | 22.3 |
-| 64 | hybrid | none | multilingual-e5-small | none | 0.4890 | 0.6734 | 0.4878 | 18.9 | 27.5 |
-| 65 | bm25 | zemberek | - | none | 0.4725 | 0.6316 | 0.4629 | 8.4 | 2.1 |
-| 66 | hybrid | zemberek | paraphrase-multilingual-minilm | window-2-1 | 0.4724 | 0.6405 | 0.4575 | 31.7 | 25.8 |
-| 67 | hybrid | snowball | paraphrase-multilingual-minilm | window-2-1 | 0.4690 | 0.6359 | 0.4546 | 24.3 | 26.1 |
-| 68 | hybrid | prefix | paraphrase-multilingual-minilm | window-2-1 | 0.4662 | 0.6339 | 0.4512 | 23.6 | 26.0 |
-| 69 | hybrid | none | paraphrase-multilingual-minilm | window-2-1 | 0.4652 | 0.6392 | 0.4512 | 23.6 | 26.6 |
-| 70 | hybrid | zemberek | paraphrase-multilingual-minilm | sentence-300-1 | 0.4618 | 0.6217 | 0.4502 | 27.3 | 26.0 |
-| 71 | bm25 | prefix | - | none | 0.4594 | 0.6133 | 0.4507 | 0.1 | 1.4 |
-| 72 | bm25 | snowball | - | none | 0.4575 | 0.6099 | 0.4473 | 0.8 | 1.5 |
-| 73 | hybrid | snowball | paraphrase-multilingual-minilm | sentence-300-1 | 0.4575 | 0.6133 | 0.4434 | 19.6 | 23.8 |
-| 74 | hybrid | zemberek | paraphrase-multilingual-minilm | sentence-300-0 | 0.4564 | 0.6100 | 0.4473 | 32.8 | 25.5 |
-| 75 | hybrid | prefix | paraphrase-multilingual-minilm | sentence-300-1 | 0.4563 | 0.6156 | 0.4434 | 18.9 | 26.5 |
-| 76 | vector | - | bert-base-turkish-nli-stsb | window-2-1 | 0.4551 | 0.6226 | 0.4556 | 60.4 | 53.3 |
-| 77 | vector | - | bert-base-turkish-nli-stsb | sentence-300-1 | 0.4536 | 0.6192 | 0.4517 | 52.7 | 53.0 |
-| 78 | hybrid | none | paraphrase-multilingual-minilm | sentence-300-1 | 0.4530 | 0.6150 | 0.4443 | 18.9 | 25.0 |
-| 79 | hybrid | prefix | paraphrase-multilingual-minilm | sentence-300-0 | 0.4519 | 0.6063 | 0.4434 | 20.8 | 19.9 |
-| 80 | hybrid | snowball | paraphrase-multilingual-minilm | sentence-300-0 | 0.4508 | 0.6015 | 0.4395 | 21.8 | 25.8 |
-| 81 | vector | - | bert-base-turkish-nli-stsb | sentence-300-0 | 0.4500 | 0.6124 | 0.4463 | 48.2 | 57.8 |
-| 82 | hybrid | none | paraphrase-multilingual-minilm | sentence-300-0 | 0.4459 | 0.6029 | 0.4438 | 20.8 | 21.0 |
-| 83 | bm25 | none | - | none | 0.4377 | 0.5830 | 0.4351 | 0.1 | 1.5 |
-| 84 | hybrid | zemberek | bert-base-turkish-nli-stsb | none | 0.4326 | 0.5637 | 0.4429 | 32.0 | 57.4 |
-| 85 | hybrid | prefix | bert-base-turkish-nli-stsb | none | 0.4287 | 0.5564 | 0.4390 | 23.8 | 59.4 |
-| 86 | hybrid | snowball | bert-base-turkish-nli-stsb | none | 0.4255 | 0.5520 | 0.4395 | 24.5 | 72.5 |
-| 87 | hybrid | none | bert-base-turkish-nli-stsb | none | 0.4212 | 0.5480 | 0.4355 | 23.8 | 60.1 |
-| 88 | hybrid | zemberek | paraphrase-multilingual-minilm | none | 0.3811 | 0.4925 | 0.3706 | 18.7 | 30.9 |
-| 89 | hybrid | none | paraphrase-multilingual-minilm | none | 0.3767 | 0.4879 | 0.3716 | 10.5 | 26.7 |
-| 90 | hybrid | prefix | paraphrase-multilingual-minilm | none | 0.3754 | 0.4848 | 0.3691 | 10.5 | 32.8 |
-| 91 | hybrid | snowball | paraphrase-multilingual-minilm | none | 0.3750 | 0.4842 | 0.3716 | 11.2 | 25.4 |
-| 92 | vector | - | bert-base-turkish-nli-stsb | none | 0.3423 | 0.4408 | 0.3516 | 23.7 | 53.4 |
-| 93 | vector | - | paraphrase-multilingual-minilm | window-2-1 | 0.3000 | 0.3929 | 0.2974 | 23.4 | 21.6 |
-| 94 | vector | - | paraphrase-multilingual-minilm | sentence-300-1 | 0.2958 | 0.3865 | 0.2988 | 18.7 | 21.5 |
-| 95 | vector | - | paraphrase-multilingual-minilm | sentence-300-0 | 0.2905 | 0.3764 | 0.2944 | 20.6 | 26.3 |
-| 96 | vector | - | paraphrase-multilingual-minilm | none | 0.2393 | 0.3055 | 0.2490 | 10.4 | 23.5 |
+| # | Retriever | Stemmer | Model | Chunker | nDCG@10 | %95 GA / 95% CI | MRR@10 | Recall@5 | Index (s) | Query (ms) |
+|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | hybrid | zemberek | multilingual-e5-base | window-2-1 | 0.5730 | 0.562–0.584 | 0.8291 | 0.5225 | 96.8 | 60.7 |
+| 2 | hybrid | prefix | multilingual-e5-base | window-2-1 | 0.5722 | 0.561–0.584 | 0.8297 | 0.5244 | 88.9 | 60.8 |
+| 3 | hybrid | zemberek | multilingual-e5-base | sentence-300-0 | 0.5716 | 0.560–0.583 | 0.8231 | 0.5273 | 70.7 | 60.7 |
+| 4 | hybrid | zemberek | multilingual-e5-base | sentence-300-1 | 0.5705 | 0.559–0.582 | 0.8239 | 0.5229 | 77.4 | 60.2 |
+| 5 | hybrid | prefix | multilingual-e5-base | sentence-300-0 | 0.5700 | 0.558–0.582 | 0.8215 | 0.5264 | 62.7 | 61.9 |
+| 6 | hybrid | prefix | multilingual-e5-base | sentence-300-1 | 0.5682 | 0.557–0.580 | 0.8190 | 0.5244 | 69.5 | 60.3 |
+| 7 | hybrid | snowball | multilingual-e5-base | sentence-300-0 | 0.5674 | 0.556–0.579 | 0.8180 | 0.5269 | 63.5 | 68.5 |
+| 8 | hybrid | prefix | multilingual-e5-small | window-2-1 | 0.5670 | 0.556–0.578 | 0.8288 | 0.5171 | 34.2 | 27.0 |
+| 9 | hybrid | snowball | multilingual-e5-base | window-2-1 | 0.5669 | 0.555–0.578 | 0.8193 | 0.5205 | 89.6 | 60.6 |
+| 10 | hybrid | zemberek | multilingual-e5-small | window-2-1 | 0.5662 | 0.555–0.578 | 0.8191 | 0.5200 | 42.1 | 26.7 |
+| 11 | hybrid | snowball | multilingual-e5-base | sentence-300-1 | 0.5659 | 0.554–0.577 | 0.8178 | 0.5244 | 70.2 | 60.0 |
+| 12 | hybrid | zemberek | multilingual-e5-small | sentence-300-1 | 0.5655 | 0.554–0.577 | 0.8185 | 0.5190 | 29.0 | 25.9 |
+| 13 | hybrid | prefix | multilingual-e5-small | sentence-300-1 | 0.5653 | 0.554–0.577 | 0.8230 | 0.5171 | 21.1 | 25.9 |
+| 14 | hybrid | zemberek | multilingual-e5-small | sentence-300-0 | 0.5648 | 0.553–0.577 | 0.8131 | 0.5220 | 27.2 | 26.0 |
+| 15 | vector | - | multilingual-e5-base | sentence-300-0 | 0.5644 | 0.552–0.577 | 0.8166 | 0.5142 | 62.6 | 57.0 |
+| 16 | hybrid | prefix | multilingual-e5-small | sentence-300-0 | 0.5638 | 0.552–0.576 | 0.8155 | 0.5171 | 19.2 | 26.6 |
+| 17 | hybrid | snowball | multilingual-e5-small | sentence-300-1 | 0.5630 | 0.552–0.575 | 0.8185 | 0.5190 | 21.8 | 25.6 |
+| 18 | vector | - | multilingual-e5-base | sentence-300-1 | 0.5622 | 0.550–0.574 | 0.8140 | 0.5112 | 69.3 | 56.5 |
+| 19 | hybrid | none | multilingual-e5-base | window-2-1 | 0.5611 | 0.550–0.573 | 0.8152 | 0.5186 | 88.9 | 56.3 |
+| 20 | hybrid | snowball | multilingual-e5-small | window-2-1 | 0.5611 | 0.550–0.573 | 0.8162 | 0.5156 | 34.9 | 26.5 |
+| 21 | hybrid | snowball | multilingual-e5-small | sentence-300-0 | 0.5610 | 0.549–0.573 | 0.8121 | 0.5215 | 19.9 | 26.4 |
+| 22 | hybrid | none | multilingual-e5-base | sentence-300-1 | 0.5610 | 0.550–0.572 | 0.8135 | 0.5181 | 69.5 | 61.2 |
+| 23 | hybrid | none | multilingual-e5-base | sentence-300-0 | 0.5608 | 0.549–0.572 | 0.8102 | 0.5190 | 62.7 | 61.9 |
+| 24 | vector | - | multilingual-e5-base | window-2-1 | 0.5587 | 0.547–0.571 | 0.8124 | 0.5083 | 88.7 | 57.2 |
+| 25 | bm25 | zemberek | - | sentence-300-1 | 0.5530 | 0.541–0.565 | 0.7890 | 0.5181 | 8.1 | 2.8 |
+| 26 | hybrid | none | multilingual-e5-small | sentence-300-1 | 0.5528 | 0.541–0.564 | 0.8047 | 0.5127 | 21.1 | 26.4 |
+| 27 | hybrid | none | multilingual-e5-small | window-2-1 | 0.5526 | 0.541–0.564 | 0.8070 | 0.5103 | 34.2 | 21.7 |
+| 28 | vector | - | multilingual-e5-small | sentence-300-1 | 0.5522 | 0.540–0.564 | 0.8138 | 0.5029 | 20.9 | 21.9 |
+| 29 | hybrid | none | multilingual-e5-small | sentence-300-0 | 0.5516 | 0.540–0.563 | 0.8016 | 0.5151 | 19.2 | 26.6 |
+| 30 | bm25 | zemberek | - | sentence-300-0 | 0.5508 | 0.538–0.563 | 0.7825 | 0.5190 | 8.2 | 2.8 |
+| 31 | vector | - | multilingual-e5-small | window-2-1 | 0.5499 | 0.538–0.562 | 0.8120 | 0.4971 | 34.0 | 22.1 |
+| 32 | vector | - | multilingual-e5-small | sentence-300-0 | 0.5495 | 0.537–0.562 | 0.8066 | 0.4990 | 19.0 | 23.0 |
+| 33 | bm25 | zemberek | - | window-2-1 | 0.5474 | 0.535–0.559 | 0.7795 | 0.5195 | 8.2 | 3.7 |
+| 34 | bm25 | prefix | - | sentence-300-1 | 0.5461 | 0.533–0.559 | 0.7817 | 0.5156 | 0.2 | 2.1 |
+| 35 | bm25 | prefix | - | window-2-1 | 0.5456 | 0.533–0.558 | 0.7835 | 0.5151 | 0.2 | 2.3 |
+| 36 | bm25 | prefix | - | sentence-300-0 | 0.5438 | 0.531–0.557 | 0.7759 | 0.5146 | 0.2 | 2.1 |
+| 37 | bm25 | snowball | - | sentence-300-1 | 0.5429 | 0.530–0.555 | 0.7738 | 0.5117 | 0.9 | 2.2 |
+| 38 | bm25 | snowball | - | sentence-300-0 | 0.5413 | 0.529–0.554 | 0.7687 | 0.5107 | 0.9 | 2.1 |
+| 39 | hybrid | zemberek | bert-base-turkish-nli-stsb | window-2-1 | 0.5388 | 0.527–0.551 | 0.7580 | 0.5166 | 66.7 | 57.7 |
+| 40 | bm25 | snowball | - | window-2-1 | 0.5387 | 0.526–0.551 | 0.7668 | 0.5088 | 0.9 | 2.4 |
+| 41 | hybrid | prefix | bert-base-turkish-nli-stsb | window-2-1 | 0.5379 | 0.526–0.550 | 0.7586 | 0.5122 | 58.8 | 48.9 |
+| 42 | hybrid | zemberek | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5361 | 0.524–0.549 | 0.7533 | 0.5142 | 59.1 | 56.9 |
+| 43 | hybrid | zemberek | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5343 | 0.522–0.547 | 0.7478 | 0.5132 | 54.6 | 62.4 |
+| 44 | hybrid | prefix | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5335 | 0.521–0.546 | 0.7509 | 0.5103 | 51.2 | 56.8 |
+| 45 | hybrid | prefix | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5330 | 0.520–0.546 | 0.7478 | 0.5093 | 46.6 | 59.2 |
+| 46 | hybrid | snowball | bert-base-turkish-nli-stsb | window-2-1 | 0.5317 | 0.520–0.544 | 0.7483 | 0.5107 | 59.5 | 58.0 |
+| 47 | hybrid | snowball | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5296 | 0.517–0.542 | 0.7448 | 0.5073 | 51.9 | 57.5 |
+| 48 | hybrid | snowball | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5293 | 0.517–0.542 | 0.7415 | 0.5073 | 47.3 | 61.3 |
+| 49 | bm25 | none | - | sentence-300-1 | 0.5232 | 0.511–0.536 | 0.7456 | 0.4980 | 0.2 | 2.2 |
+| 50 | bm25 | none | - | window-2-1 | 0.5223 | 0.510–0.535 | 0.7448 | 0.4937 | 0.2 | 2.4 |
+| 51 | hybrid | none | bert-base-turkish-nli-stsb | sentence-300-1 | 0.5221 | 0.510–0.535 | 0.7389 | 0.5034 | 51.2 | 58.2 |
+| 52 | hybrid | none | bert-base-turkish-nli-stsb | window-2-1 | 0.5209 | 0.509–0.533 | 0.7349 | 0.5044 | 58.8 | 59.9 |
+| 53 | bm25 | none | - | sentence-300-0 | 0.5208 | 0.508–0.534 | 0.7408 | 0.4956 | 0.2 | 2.3 |
+| 54 | hybrid | none | bert-base-turkish-nli-stsb | sentence-300-0 | 0.5181 | 0.506–0.531 | 0.7287 | 0.5020 | 46.6 | 54.6 |
+| 55 | hybrid | zemberek | multilingual-e5-base | none | 0.5074 | 0.494–0.521 | 0.6908 | 0.4995 | 64.6 | 59.2 |
+| 56 | hybrid | zemberek | multilingual-e5-small | none | 0.5063 | 0.493–0.520 | 0.6961 | 0.4961 | 26.2 | 25.0 |
+| 57 | hybrid | prefix | multilingual-e5-base | none | 0.5034 | 0.490–0.517 | 0.6856 | 0.5005 | 56.2 | 59.3 |
+| 58 | hybrid | prefix | multilingual-e5-small | none | 0.5021 | 0.489–0.515 | 0.6922 | 0.4868 | 17.7 | 24.9 |
+| 59 | hybrid | snowball | multilingual-e5-base | none | 0.5012 | 0.488–0.515 | 0.6812 | 0.4941 | 56.9 | 59.2 |
+| 60 | vector | - | multilingual-e5-base | none | 0.5002 | 0.486–0.515 | 0.6964 | 0.4741 | 56.1 | 57.6 |
+| 61 | hybrid | snowball | multilingual-e5-small | none | 0.4988 | 0.485–0.512 | 0.6851 | 0.4927 | 18.5 | 25.0 |
+| 62 | hybrid | none | multilingual-e5-base | none | 0.4938 | 0.481–0.507 | 0.6726 | 0.4932 | 56.2 | 60.3 |
+| 63 | vector | - | multilingual-e5-small | none | 0.4922 | 0.477–0.507 | 0.7007 | 0.4580 | 17.6 | 22.0 |
+| 64 | hybrid | none | multilingual-e5-small | none | 0.4890 | 0.476–0.502 | 0.6734 | 0.4878 | 17.8 | 25.3 |
+| 65 | bm25 | zemberek | - | none | 0.4725 | 0.458–0.487 | 0.6316 | 0.4624 | 8.5 | 2.1 |
+| 66 | hybrid | zemberek | paraphrase-multilingual-minilm | window-2-1 | 0.4724 | 0.458–0.487 | 0.6405 | 0.4575 | 32.2 | 26.3 |
+| 67 | hybrid | snowball | paraphrase-multilingual-minilm | window-2-1 | 0.4690 | 0.455–0.483 | 0.6359 | 0.4546 | 24.9 | 26.0 |
+| 68 | hybrid | prefix | paraphrase-multilingual-minilm | window-2-1 | 0.4662 | 0.452–0.481 | 0.6339 | 0.4512 | 24.2 | 26.5 |
+| 69 | hybrid | none | paraphrase-multilingual-minilm | window-2-1 | 0.4652 | 0.451–0.480 | 0.6392 | 0.4512 | 24.2 | 20.8 |
+| 70 | hybrid | zemberek | paraphrase-multilingual-minilm | sentence-300-1 | 0.4619 | 0.447–0.477 | 0.6219 | 0.4502 | 27.4 | 25.3 |
+| 71 | bm25 | prefix | - | none | 0.4594 | 0.445–0.474 | 0.6133 | 0.4507 | 0.1 | 1.4 |
+| 72 | bm25 | snowball | - | none | 0.4575 | 0.442–0.472 | 0.6099 | 0.4473 | 0.8 | 1.5 |
+| 73 | hybrid | snowball | paraphrase-multilingual-minilm | sentence-300-1 | 0.4575 | 0.443–0.472 | 0.6133 | 0.4434 | 20.2 | 25.4 |
+| 74 | hybrid | zemberek | paraphrase-multilingual-minilm | sentence-300-0 | 0.4564 | 0.441–0.471 | 0.6100 | 0.4473 | 21.6 | 25.3 |
+| 75 | hybrid | prefix | paraphrase-multilingual-minilm | sentence-300-1 | 0.4563 | 0.441–0.471 | 0.6156 | 0.4434 | 19.5 | 25.3 |
+| 76 | vector | - | bert-base-turkish-nli-stsb | window-2-1 | 0.4551 | 0.441–0.470 | 0.6226 | 0.4556 | 58.6 | 52.3 |
+| 77 | vector | - | bert-base-turkish-nli-stsb | sentence-300-1 | 0.4536 | 0.439–0.468 | 0.6192 | 0.4517 | 51.0 | 53.3 |
+| 78 | hybrid | none | paraphrase-multilingual-minilm | sentence-300-1 | 0.4530 | 0.438–0.468 | 0.6150 | 0.4443 | 19.5 | 25.8 |
+| 79 | hybrid | prefix | paraphrase-multilingual-minilm | sentence-300-0 | 0.4519 | 0.437–0.467 | 0.6063 | 0.4434 | 13.6 | 26.1 |
+| 80 | hybrid | snowball | paraphrase-multilingual-minilm | sentence-300-0 | 0.4508 | 0.436–0.466 | 0.6015 | 0.4395 | 14.3 | 26.7 |
+| 81 | vector | - | bert-base-turkish-nli-stsb | sentence-300-0 | 0.4500 | 0.435–0.465 | 0.6124 | 0.4463 | 46.4 | 53.5 |
+| 82 | hybrid | none | paraphrase-multilingual-minilm | sentence-300-0 | 0.4459 | 0.431–0.461 | 0.6029 | 0.4438 | 13.6 | 25.8 |
+| 83 | bm25 | none | - | none | 0.4377 | 0.423–0.452 | 0.5830 | 0.4351 | 0.1 | 1.6 |
+| 84 | hybrid | zemberek | bert-base-turkish-nli-stsb | none | 0.4327 | 0.417–0.448 | 0.5639 | 0.4429 | 32.7 | 55.8 |
+| 85 | hybrid | prefix | bert-base-turkish-nli-stsb | none | 0.4287 | 0.413–0.444 | 0.5564 | 0.4390 | 24.3 | 56.1 |
+| 86 | hybrid | snowball | bert-base-turkish-nli-stsb | none | 0.4255 | 0.410–0.441 | 0.5520 | 0.4395 | 25.0 | 56.0 |
+| 87 | hybrid | none | bert-base-turkish-nli-stsb | none | 0.4212 | 0.406–0.436 | 0.5480 | 0.4355 | 24.3 | 56.5 |
+| 88 | hybrid | zemberek | paraphrase-multilingual-minilm | none | 0.3809 | 0.365–0.397 | 0.4924 | 0.3706 | 17.8 | 24.4 |
+| 89 | hybrid | none | paraphrase-multilingual-minilm | none | 0.3767 | 0.361–0.392 | 0.4879 | 0.3716 | 9.4 | 25.1 |
+| 90 | hybrid | prefix | paraphrase-multilingual-minilm | none | 0.3754 | 0.359–0.391 | 0.4848 | 0.3691 | 9.4 | 24.4 |
+| 91 | hybrid | snowball | paraphrase-multilingual-minilm | none | 0.3750 | 0.359–0.391 | 0.4842 | 0.3716 | 10.1 | 24.2 |
+| 92 | vector | - | bert-base-turkish-nli-stsb | none | 0.3423 | 0.326–0.358 | 0.4408 | 0.3516 | 24.2 | 54.0 |
+| 93 | vector | - | paraphrase-multilingual-minilm | window-2-1 | 0.3000 | 0.283–0.317 | 0.3929 | 0.2974 | 24.0 | 21.7 |
+| 94 | vector | - | paraphrase-multilingual-minilm | sentence-300-1 | 0.2958 | 0.279–0.313 | 0.3865 | 0.2988 | 19.3 | 21.3 |
+| 95 | vector | - | paraphrase-multilingual-minilm | sentence-300-0 | 0.2905 | 0.274–0.308 | 0.3764 | 0.2944 | 13.4 | 17.4 |
+| 96 | vector | - | paraphrase-multilingual-minilm | none | 0.2393 | 0.223–0.256 | 0.3055 | 0.2490 | 9.3 | 21.4 |
 
 **En iyi yapılandırmalar / Best per retriever:**
 
-- `hybrid`: nDCG@10 **0.5730** (stemmer=zemberek, model=multilingual-e5-base, chunker=window-2-1)
-- `vector`: nDCG@10 **0.5644** (stemmer=-, model=multilingual-e5-base, chunker=sentence-300-0)
-- `bm25`: nDCG@10 **0.5531** (stemmer=zemberek, model=-, chunker=sentence-300-1)
+- `hybrid`: nDCG@10 **0.5730** (0.562–0.584) (stemmer=zemberek, model=multilingual-e5-base, chunker=window-2-1)
+- `vector`: nDCG@10 **0.5644** (0.552–0.577) (stemmer=-, model=multilingual-e5-base, chunker=sentence-300-0)
+- `bm25`: nDCG@10 **0.5530** (0.541–0.565) (stemmer=zemberek, model=-, chunker=sentence-300-1)
 
 ## Modeller / Models
 
