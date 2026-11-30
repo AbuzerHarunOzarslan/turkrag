@@ -10,6 +10,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `protected_words` parameter to `SnowballStemmer` to preserve specific words without stemming (#19).
 - BM25 stemmer × chunker nDCG@10 pivot table in the rendered leaderboard (#26).
 
+### Fixed
+- Sentence splitter no longer ends sentences after the abbreviations `yön.`, `gnl.`, `kom.`, `üniv.` and `bşk.yrd.` (#20).
+
 ### Security
 - `turkrag-bench` refuses model cards that set `trust_remote_code` unless `TURKRAG_ALLOW_REMOTE_CODE=1` is set.
 - `SECURITY.md` with private vulnerability reporting.
