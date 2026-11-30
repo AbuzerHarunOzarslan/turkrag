@@ -15,6 +15,11 @@ CASES = [
     ("Doç. Dr. Can ve Av. Elif geldi.", ["Doç. Dr. Can ve Av. Elif geldi."]),
     ("Atatürk Cad. No. 5 adresinde.", ["Atatürk Cad. No. 5 adresinde."]),
     ("Bkz. Ek 3.", ["Bkz. Ek 3."]),
+    ("Yön. Kurulu toplandı.", ["Yön. Kurulu toplandı."]),
+    ("Gnl. Müdür geldi. Sonra gitti.", ["Gnl. Müdür geldi.", "Sonra gitti."]),
+    ("Kom. Hazırlandı. Sonra geldi.", ["Kom. Hazırlandı.", "Sonra geldi."]),
+    ("Üniv. öğrencileri geldi.", ["Üniv. öğrencileri geldi."]),
+    ("Bşk.yrd. açıklama yaptı. Sonra ayrıldı.", ["Bşk.yrd. açıklama yaptı.", "Sonra ayrıldı."]),
     ("ABC Ltd. Şti. kuruldu. Sonra büyüdü.", ["ABC Ltd. Şti. kuruldu.", "Sonra büyüdü."]),
     # final abbreviations
     ("Elma, armut vb. meyveler aldık.", ["Elma, armut vb. meyveler aldık."]),
@@ -98,5 +103,7 @@ def test_split_on_newline() -> None:
 
 def test_extra_abbreviations() -> None:
     text = "Yön. Kurulu toplandı."
-    assert split_sentences(text) == ["Yön.", "Kurulu toplandı."]
-    assert SentenceSplitter(extra_abbreviations=["yön"]).split(text) == [text]
+    assert split_sentences(text) == [text]  # yön is now in the shipped list
+    extra_text = "Tes. Ekip kuruldu."
+    assert split_sentences(extra_text) == ["Tes.", "Ekip kuruldu."]
+    assert SentenceSplitter(extra_abbreviations=["tes"]).split(extra_text) == [extra_text]

@@ -55,6 +55,11 @@ vah
 cumh
 bşk
 başk
+bşk.yrd
+yön
+gnl
+kom
+üniv
 md
 müd
 # --- addresses
