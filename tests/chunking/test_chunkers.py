@@ -207,6 +207,41 @@ def test_window_chunker_metadata() -> None:
     assert str(chunk) == "Bir. İki."
 
 
+def test_chunk_to_dict_and_from_dict_roundtrip() -> None:
+    chunk = Chunk(
+        text="Örnek metin.",
+        start=0,
+        end=12,
+        index=0,
+        metadata={"n_sentences": 1, "source": "test"},
+    )
+    data = chunk.to_dict()
+    assert data == {
+        "text": "Örnek metin.",
+        "start": 0,
+        "end": 12,
+        "index": 0,
+        "metadata": {"n_sentences": 1, "source": "test"},
+    }
+    restored = Chunk.from_dict(data)
+    assert restored == chunk
+    assert restored.text == chunk.text
+    assert restored.start == chunk.start
+    assert restored.end == chunk.end
+    assert restored.index == chunk.index
+    assert restored.metadata == chunk.metadata
+
+
+def test_chunk_from_dict_default_metadata() -> None:
+    data = {"text": "Metin.", "start": 5, "end": 11, "index": 1}
+    chunk = Chunk.from_dict(data)
+    assert chunk.text == "Metin."
+    assert chunk.start == 5
+    assert chunk.end == 11
+    assert chunk.index == 1
+    assert chunk.metadata == {}
+
+
 # ------------------------------------------------------------------ validation & registry
 
 

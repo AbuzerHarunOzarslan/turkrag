@@ -39,6 +39,27 @@ class Chunk:
     def __len__(self) -> int:
         return len(self.text)
 
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize the chunk to a dictionary."""
+        return {
+            "text": self.text,
+            "start": self.start,
+            "end": self.end,
+            "index": self.index,
+            "metadata": dict(self.metadata),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Chunk:
+        """Create a :class:`Chunk` from a dictionary."""
+        return cls(
+            text=data["text"],
+            start=data["start"],
+            end=data["end"],
+            index=data["index"],
+            metadata=dict(data.get("metadata", {})),
+        )
+
 
 class Chunker(ABC):
     """Base class for all chunkers.
