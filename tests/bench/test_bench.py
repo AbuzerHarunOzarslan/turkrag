@@ -9,7 +9,12 @@ pytest.importorskip("yaml")
 
 from turkrag.bench.cli import main
 from turkrag.bench.config import BenchConfig, ChunkerSpec, ModelSpec, load_config
-from turkrag.bench.datasets import DatasetInfo, RetrievalDataset
+from turkrag.bench.datasets import (
+    DatasetInfo,
+    RetrievalDataset,
+    available_datasets,
+    dataset_info,
+)
 from turkrag.bench.leaderboard import load_results, render_leaderboard
 from turkrag.bench.metrics import mrr_at_k, ndcg_at_k, recall_at_k
 from turkrag.bench.runner import evaluate, run_grid
@@ -98,6 +103,13 @@ def test_repository_config_is_valid() -> None:
     for model in config.models:
         assert model.license, f"{model.name} needs a license"
     assert len({c.id for c in config.chunkers}) == len(config.chunkers)
+
+
+def test_turkishrag_dataset_is_registered() -> None:
+    assert "turkishrag" in available_datasets()
+    info = dataset_info("turkishrag")
+    assert info.source == "mteb/turkish-rag-eval"
+    assert info.license == "CC-BY-SA-4.0"
 
 
 def test_model_spec_validation() -> None:

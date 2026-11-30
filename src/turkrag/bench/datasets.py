@@ -7,6 +7,7 @@ decorating it with :func:`register_dataset`.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -184,23 +185,42 @@ def load_mteb_retrieval(
         The dataset.
     """
     try:
-        import pyarrow.parquet as pq  # noqa: PLC0415 - optional dependency
         from huggingface_hub import HfApi, hf_hub_download  # noqa: PLC0415
     except ImportError as exc:  # pragma: no cover - depends on the environment
         raise ImportError("Benchmarks need: pip install 'turkrag[bench]'") from exc
 
     files = HfApi().list_repo_files(hf_id, repo_type="dataset", revision=revision)
 
+    def _local_path(remote: str) -> str:
+        return hf_hub_download(hf_id, remote, repo_type="dataset", revision=revision)
+
+    def _read_jsonl(path: str) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        with open(path, encoding="utf-8") as handle:
+            for raw in handle:
+                stripped = raw.strip()
+                if stripped:
+                    rows.append(json.loads(stripped))
+        return rows
+
     def _rows(config: str) -> list[dict[str, Any]]:
+        # Parquet layout: ``{config}/{split}-*.parquet`` (most MTEB datasets).
         prefix = f"{config}/{split}-"
         parts = sorted(f for f in files if f.startswith(prefix) and f.endswith(".parquet"))
-        if not parts:
-            raise FileNotFoundError(f"No parquet files for {hf_id}:{config}/{split}")
-        rows: list[dict[str, Any]] = []
-        for part in parts:
-            path = hf_hub_download(hf_id, part, repo_type="dataset", revision=revision)
-            rows.extend(pq.read_table(path).to_pylist())
-        return rows
+        if parts:
+            import pyarrow.parquet as pq  # noqa: PLC0415 - optional dependency
+
+            rows: list[dict[str, Any]] = []
+            for part in parts:
+                rows.extend(pq.read_table(_local_path(part)).to_pylist())
+            return rows
+        # JSONL layout: ``{config}.jsonl`` + ``{config}/qrels/{split}.jsonl``
+        # (e.g. mteb/turkish-rag-eval). This keeps ``load_mteb_retrieval`` usable
+        # for MTEB datasets that ship JSONL instead of parquet.
+        jsonl = f"{config}.jsonl" if config != "qrels" else f"qrels/{split}.jsonl"
+        if jsonl in files:
+            return _read_jsonl(_local_path(jsonl))
+        raise FileNotFoundError(f"No parquet or jsonl files for {hf_id}:{config}/{split}")
 
     corpus = {
         str(row["_id"]): f"{row.get('title') or ''} {row['text']}".strip()
@@ -240,3 +260,33 @@ def load_turhistquad(revision: str | None = None) -> RetrievalDataset:
         The dataset.
     """
     return load_mteb_retrieval("mteb/TurHistQuadRetrieval", TURHISTQUAD_INFO, revision=revision)
+
+
+TURKISHRAG_INFO = DatasetInfo(
+    name="turkishrag",
+    source="mteb/turkish-rag-eval",
+    license="CC-BY-SA-4.0",
+    description=(
+        "Hand-written Turkish questions over Turkish Wikipedia health articles; each "
+        "question is labelled with the Wikipedia passage (at most 700 characters, split on "
+        "section headings) that contains its answer span."
+    ),
+    citation=("Rizgar Ozan, Turkish RAG Eval. https://github.com/RizgarOzan/turkish-rag-eval"),
+)
+
+
+@register_dataset("turkishrag", TURKISHRAG_INFO)
+def load_turkishrag(revision: str | None = None) -> RetrievalDataset:
+    """Load TurkishRAGEvalRetrieval (54 passages, 58 questions; CC-BY-SA-4.0 license).
+
+    This MTEB dataset ships JSONL files (``corpus.jsonl``/``queries.jsonl`` and
+    ``qrels/test.jsonl``) instead of parquet; ``load_mteb_retrieval`` handles both
+    layouts transparently.
+
+    Args:
+        revision: Optional dataset revision.
+
+    Returns:
+        The dataset.
+    """
+    return load_mteb_retrieval("mteb/turkish-rag-eval", TURKISHRAG_INFO, revision=revision)
