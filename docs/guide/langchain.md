@@ -274,3 +274,5 @@ for node in nodes:
 | **Özel chunker** | `chunker` parametresi | `chunker` parametresi |
 
 Her iki entegrasyon da TürkRAG'ın **Türkçe cümle sınırlarını tanıyan** parçalama yeteneğini (kısaltmalar: Dr., Prof., T.C., vb. ile bölünmemesi) ilgili framework'ün yerel arayüzüne getirir.
+
+Ayrıntılı rehber: [LlamaIndex](llamaindex.md).
