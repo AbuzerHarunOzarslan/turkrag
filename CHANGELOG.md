@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `length_function` on `SentenceChunker` and `ParagraphChunker`, so chunk size can be measured in words or tokens instead of characters (#5).
 - `HybridRetriever(fusion="weighted")` and `weighted_score_fusion`, min-max normalizing retriever scores before applying weights (#9).
 - `docs/guide/llamaindex.md` and `examples/llamaindex_quickstart.py`, showing `TurkishNodeParser` inside a local `VectorStoreIndex` (#15).
+- `split_glued` option on `SentenceSplitter` to split glued sentence boundaries while preserving URLs, decimals and dates (#3).
 - `turkrag-bench run --dry-run` prints the selected benchmark cells without loading datasets or models or writing results.
 - `protected_words` parameter to `SnowballStemmer` to preserve specific words without stemming (#19).
 - BM25 stemmer × chunker nDCG@10 pivot table in the rendered leaderboard (#26).

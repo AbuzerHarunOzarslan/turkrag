@@ -107,3 +107,26 @@ def test_extra_abbreviations() -> None:
     extra_text = "Tes. Ekip kuruldu."
     assert split_sentences(extra_text) == ["Tes.", "Ekip kuruldu."]
     assert SentenceSplitter(extra_abbreviations=["tes"]).split(extra_text) == [extra_text]
+
+
+def test_split_glued_is_opt_in_and_preserves_numbers_and_urls() -> None:
+    glued = "geldi.Sonra gitti."
+    assert split_sentences(glued) == [glued]
+    splitter = SentenceSplitter(split_glued=True)
+    assert splitter.split(glued) == ["geldi.", "Sonra gitti."]
+    assert splitter.split("site.com adresi.") == ["site.com adresi."]
+    assert splitter.split("Fiyat 3.5 TL.") == ["Fiyat 3.5 TL."]
+    assert splitter.split("Tarih 15.07.2016 idi.") == ["Tarih 15.07.2016 idi."]
+    assert splitter.split("Nüfus 100.000 kişi.") == ["Nüfus 100.000 kişi."]
+    assert splitter.split("Fiyat 123.5 TL.") == ["Fiyat 123.5 TL."]
+    assert splitter.split("Nüfus 1.250.000 kişi.") == ["Nüfus 1.250.000 kişi."]
+    assert splitter.split("http://site.com adresi.") == ["http://site.com adresi."]
+
+
+def test_split_glued_normal_boundary_is_not_duplicated() -> None:
+    splitter = SentenceSplitter(split_glued=True)
+    assert splitter.split("geldi. Sonra gitti.") == ["geldi.", "Sonra gitti."]
+
+
+def test_default_split_after_dotted_number_is_unchanged() -> None:
+    assert split_sentences("Sürüm 1.2. Sonra geldi.") == ["Sürüm 1.2.", "Sonra geldi."]

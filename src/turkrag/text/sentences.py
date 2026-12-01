@@ -34,6 +34,7 @@ _OPENERS = "\"'([{«“‘"
 
 _PARAGRAPH_RE = re.compile(r"\n[^\S\n]*\n\s*")
 _CANDIDATE_RE = re.compile(rf"([.!?…]+)([{re.escape(_CLOSERS)}]*)(\s+)")
+_GLUED_RE = re.compile(rf"([.!?…]+)([{re.escape(_CLOSERS)}]*)")
 _LAST_TOKEN_RE = re.compile(r"(\S+)$")
 _ACRONYM_RE = re.compile(r"^(?:[^\W\d_]\.)+[^\W\d_]$")
 _ROMAN_RE = re.compile(r"^[IVXLCDM]+$")
@@ -50,6 +51,8 @@ class SentenceSplitter:
             specific ones such as ``"md"`` or ``"yön"``.
         split_on_newline: Treat every single line break as a sentence boundary.
             Useful for lists and headings without punctuation.
+        split_glued: Also split punctuation directly followed by a capitalized
+            word or digit (``geldi.Sonra``). URLs, decimals and dates are kept.
 
     Examples:
         >>> SentenceSplitter().split("T.C. Sağlık Bakanlığı'ndan Dr. Ayşe geldi. Sonra gitti.")
@@ -62,10 +65,12 @@ class SentenceSplitter:
         extra_abbreviations: Iterable[str] = (),
         *,
         split_on_newline: bool = False,
+        split_glued: bool = False,
     ) -> None:
         abbrs = abbreviations if abbreviations is not None else load_abbreviations()
         self.abbreviations = abbrs.extend(nonfinal=extra_abbreviations)
         self.split_on_newline = split_on_newline
+        self.split_glued = split_glued
 
     def split(self, text: str) -> list[str]:
         """Split ``text`` into sentences.
@@ -105,7 +110,10 @@ class SentenceSplitter:
 
     def _block_spans(self, text: str, start: int, end: int) -> Iterator[tuple[int, int]]:
         sent_start = start
-        for match in _CANDIDATE_RE.finditer(text, start, end):
+        candidates = [(m.start(), m) for m in _CANDIDATE_RE.finditer(text, start, end)]
+        if self.split_glued:
+            candidates += [(m.start(), m) for m in _GLUED_RE.finditer(text, start, end)]
+        for _, match in sorted(candidates, key=lambda pair: pair[0]):
             next_pos = match.end()
             if next_pos >= end:
                 break  # the block ends here anyway
@@ -115,6 +123,8 @@ class SentenceSplitter:
         yield from _trimmed(text, sent_start, end)
 
     def _is_boundary(self, text: str, sent_start: int, match: re.Match[str], end: int) -> bool:
+        if _is_between_digits(text, match.start(), match.end(2)):
+            return False
         if not _starts_sentence(text, match.end(), end):
             return False
         terminator = match.group(1)
@@ -142,6 +152,11 @@ class SentenceSplitter:
         return key in self.abbreviations.nonfinal or key.rsplit(".", 1)[-1] in (
             self.abbreviations.nonfinal
         )
+
+
+def _is_between_digits(text: str, start: int, end: int) -> bool:
+    """Return True if punctuation is glued between two digits (``100.000``)."""
+    return start > 0 and end < len(text) and text[start - 1].isdigit() and text[end].isdigit()
 
 
 def _starts_sentence(text: str, pos: int, end: int) -> bool:
