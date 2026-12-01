@@ -15,6 +15,7 @@ from __future__ import annotations
 from turkrag.chunking.base import Chunk, Chunker, chunkers, get_chunker, register_chunker
 from turkrag.chunking.markdown_header import MarkdownHeaderChunker
 from turkrag.chunking.paragraph import ParagraphChunker
+from turkrag.chunking.semantic import SemanticChunker
 from turkrag.chunking.sentence import SentenceChunker
 from turkrag.chunking.window import WindowChunker
 
@@ -23,6 +24,7 @@ __all__ = [
     "Chunker",
     "MarkdownHeaderChunker",
     "ParagraphChunker",
+    "SemanticChunker",
     "SentenceChunker",
     "WindowChunker",
     "chunkers",

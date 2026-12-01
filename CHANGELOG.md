@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `docs/guide/llamaindex.md` and `examples/llamaindex_quickstart.py`, showing `TurkishNodeParser` inside a local `VectorStoreIndex` (#15).
 - `split_glued` option on `SentenceSplitter` to split glued sentence boundaries while preserving URLs, decimals and dates (#3).
 - `MarkdownHeaderChunker` registered as `markdown`, splitting at `#` headings and recording the heading path in `Chunk.metadata["headings"]` (#4).
+- `SemanticChunker` registered as `semantic`, splitting when neighbouring sentence embeddings fall below a cosine-similarity threshold (#6).
 - `turkrag-bench run --dry-run` prints the selected benchmark cells without loading datasets or models or writing results.
 - `protected_words` parameter to `SnowballStemmer` to preserve specific words without stemming (#19).
 - BM25 stemmer × chunker nDCG@10 pivot table in the rendered leaderboard (#26).

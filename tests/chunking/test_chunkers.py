@@ -7,12 +7,15 @@ from turkrag.chunking import (
     Chunker,
     MarkdownHeaderChunker,
     ParagraphChunker,
+    SemanticChunker,
     SentenceChunker,
     WindowChunker,
     chunkers,
     get_chunker,
 )
 from turkrag.text import SentenceSplitter
+
+from ..retrieval.conftest import TrigramEmbedder
 
 CONFIGS = [
     SentenceChunker(max_chars=50),
@@ -29,6 +32,7 @@ CONFIGS = [
     WindowChunker(window_sentences=3, overlap_sentences=1),
     WindowChunker(window_sentences=4, overlap_sentences=3),
     WindowChunker(window_sentences=5, overlap_sentences=2, max_chars=250),
+    SemanticChunker(embedder=TrigramEmbedder(), threshold=0.5),
 ]
 
 
@@ -257,8 +261,41 @@ def test_length_function_is_keyword_only_and_in_repr() -> None:
     assert "length_function=words" in repr(ParagraphChunker(length_function=words))
 
 
+def test_semantic_chunk_splits_on_low_similarity() -> None:
+    chunker = SemanticChunker(embedder=TrigramEmbedder(), threshold=0.5)
+    text = "Cümle bir. Cümle iki. Tamamen farklı konu."
+    chunks = chunker.chunk(text)
+    assert len(chunks) == 2
+    assert chunks[0].text == "Cümle bir. Cümle iki."
+    assert chunks[1].text == "Tamamen farklı konu."
+
+
+class ConstantEmbedder:
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0] for _ in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return [1.0, 0.0]
+
+
+def test_semantic_max_chars_starts_a_new_chunk() -> None:
+    chunker = SemanticChunker(ConstantEmbedder(), threshold=0.5, max_chars=14)
+    text = "Bir cümle. İki cümle. Üç cümle."
+    assert [chunk.text for chunk in chunker.chunk(text)] == [
+        "Bir cümle.",
+        "İki cümle.",
+        "Üç cümle.",
+    ]
+
+
+def test_semantic_single_sentence_and_empty_input() -> None:
+    chunker = SemanticChunker(ConstantEmbedder())
+    assert [chunk.text for chunk in chunker.chunk("Tek cümle.")] == ["Tek cümle."]
+    assert chunker.chunk("") == []
+
+
 def test_registry() -> None:
-    assert {"sentence", "paragraph", "window", "markdown"} <= set(chunkers.names())
+    assert {"sentence", "paragraph", "window", "markdown", "semantic"} <= set(chunkers.names())
     assert isinstance(get_chunker("Sentence", max_chars=100), SentenceChunker)
     with pytest.raises(KeyError, match="Available"):
         get_chunker("nope")
