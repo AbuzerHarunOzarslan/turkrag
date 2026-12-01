@@ -5,6 +5,7 @@ import pytest
 from turkrag.chunking import (
     Chunk,
     Chunker,
+    MarkdownHeaderChunker,
     ParagraphChunker,
     SentenceChunker,
     WindowChunker,
@@ -23,6 +24,7 @@ CONFIGS = [
     ParagraphChunker(max_chars=300),
     ParagraphChunker(max_chars=300, overlap_sentences=1),
     ParagraphChunker(max_chars=10_000),
+    MarkdownHeaderChunker(max_chars=300),
     WindowChunker(window_sentences=1, overlap_sentences=0),
     WindowChunker(window_sentences=3, overlap_sentences=1),
     WindowChunker(window_sentences=4, overlap_sentences=3),
@@ -256,7 +258,7 @@ def test_length_function_is_keyword_only_and_in_repr() -> None:
 
 
 def test_registry() -> None:
-    assert {"sentence", "paragraph", "window"} <= set(chunkers.names())
+    assert {"sentence", "paragraph", "window", "markdown"} <= set(chunkers.names())
     assert isinstance(get_chunker("Sentence", max_chars=100), SentenceChunker)
     with pytest.raises(KeyError, match="Available"):
         get_chunker("nope")
@@ -270,3 +272,31 @@ def test_custom_splitter_is_used() -> None:
 def test_split_many() -> None:
     chunker = SentenceChunker(max_chars=100)
     assert chunker.split_many(["Bir.", "İki. Üç."]) == ["Bir.", "İki. Üç."]
+
+
+def test_markdown_header_path_is_recorded() -> None:
+    text = "# Başlık\nİçerik.\n## Alt\nDaha fazla."
+    chunks = MarkdownHeaderChunker(max_chars=300).chunk(text)
+    assert len(chunks) == 2
+    assert [c.metadata["headings"] for c in chunks] == ["# Başlık", "# Başlık > ## Alt"]
+    assert chunks[0].text.startswith("# Başlık")
+    assert chunks[1].text.startswith("## Alt")
+
+
+def test_markdown_ignores_headings_inside_fenced_code() -> None:
+    text = "# Kurulum\n```bash\n# bağımlılıkları kur\npip install turkrag\n```\nMetin."
+    chunks = MarkdownHeaderChunker(max_chars=300).chunk(text)
+    assert [c.metadata["headings"] for c in chunks] == ["# Kurulum"]
+    assert "# bağımlılıkları kur" in chunks[0].text
+
+
+def test_markdown_text_before_first_heading_has_empty_path() -> None:
+    text = "Giriş.\n# Başlık\nİçerik."
+    chunks = MarkdownHeaderChunker(max_chars=300).chunk(text)
+    assert [c.metadata["headings"] for c in chunks] == ["", "# Başlık"]
+
+
+def test_markdown_heading_level_can_go_back_up() -> None:
+    text = "# A\nA.\n## B\nB.\n# C\nC."
+    chunks = MarkdownHeaderChunker(max_chars=300).chunk(text)
+    assert [c.metadata["headings"] for c in chunks] == ["# A", "# A > ## B", "# C"]
