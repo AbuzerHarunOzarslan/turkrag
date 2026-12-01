@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `Chunk.to_dict()` and `Chunk.from_dict()` for converting chunks to and from plain dictionaries (#7).
 - `load_stopwords()` and a bundled Turkish stopword list (#2).
 - `length_function` on `SentenceChunker` and `ParagraphChunker`, so chunk size can be measured in words or tokens instead of characters (#5).
 - `HybridRetriever(fusion="weighted")` and `weighted_score_fusion`, min-max normalizing retriever scores before applying weights (#9).

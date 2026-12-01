@@ -1,4 +1,5 @@
 import itertools
+import json
 
 import pytest
 
@@ -337,3 +338,37 @@ def test_markdown_heading_level_can_go_back_up() -> None:
     text = "# A\nA.\n## B\nB.\n# C\nC."
     chunks = MarkdownHeaderChunker(max_chars=300).chunk(text)
     assert [c.metadata["headings"] for c in chunks] == ["# A", "# A > ## B", "# C"]
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [{}, {"chunker": "sentence", "n_sentences": 2, "tags": ["tarih", "İstanbul"]}],
+    ids=["empty", "non-empty"],
+)
+def test_chunk_dict_round_trip(metadata: dict[str, object]) -> None:
+    chunk = Chunk(text="Dr. Ali geldi. Gitti.", start=3, end=24, index=1, metadata=metadata)
+    data = chunk.to_dict()
+    assert data == {
+        "text": "Dr. Ali geldi. Gitti.",
+        "start": 3,
+        "end": 24,
+        "index": 1,
+        "metadata": metadata,
+    }
+    assert Chunk.from_dict(data) == chunk
+    assert json.loads(json.dumps(data)) == data
+
+
+def test_chunk_dict_does_not_share_metadata() -> None:
+    chunk = Chunk(text="Bir.", start=0, end=4, index=0, metadata={"n_sentences": 1})
+    data = chunk.to_dict()
+    data["metadata"]["n_sentences"] = 99
+    assert chunk.metadata == {"n_sentences": 1}
+    restored = Chunk.from_dict(data)
+    data["metadata"]["n_sentences"] = 1
+    assert restored.metadata == {"n_sentences": 99}
+
+
+def test_chunk_from_dict_without_metadata() -> None:
+    chunk = Chunk.from_dict({"text": "Bir.", "start": 0, "end": 4, "index": 0})
+    assert chunk == Chunk(text="Bir.", start=0, end=4, index=0)

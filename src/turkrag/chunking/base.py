@@ -39,6 +39,49 @@ class Chunk:
     def __len__(self) -> int:
         return len(self.text)
 
+    def to_dict(self) -> dict[str, Any]:
+        """Convert the chunk to a plain dictionary.
+
+        Returns:
+            A dictionary with the keys ``text``, ``start``, ``end``, ``index``
+            and ``metadata``. ``metadata`` is a copy.
+
+        Examples:
+            >>> Chunk("Bir.", 0, 4, 0, {"n_sentences": 1}).to_dict()
+            {'text': 'Bir.', 'start': 0, 'end': 4, 'index': 0, 'metadata': {'n_sentences': 1}}
+        """
+        return {
+            "text": self.text,
+            "start": self.start,
+            "end": self.end,
+            "index": self.index,
+            "metadata": dict(self.metadata),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Chunk:
+        """Create a chunk from a dictionary produced by :meth:`to_dict`.
+
+        Args:
+            data: Dictionary with the keys ``text``, ``start``, ``end`` and
+                ``index``; ``metadata`` is optional.
+
+        Returns:
+            The chunk; its ``metadata`` is a copy of ``data["metadata"]``.
+
+        Examples:
+            >>> chunk = Chunk("Bir.", 0, 4, 0, {"n_sentences": 1})
+            >>> Chunk.from_dict(chunk.to_dict()) == chunk
+            True
+        """
+        return cls(
+            text=data["text"],
+            start=data["start"],
+            end=data["end"],
+            index=data["index"],
+            metadata=dict(data.get("metadata", {})),
+        )
+
 
 class Chunker(ABC):
     """Base class for all chunkers.
