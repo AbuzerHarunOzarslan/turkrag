@@ -37,7 +37,8 @@ nav:
       - Parçalama: guide/chunking.md
       - Kök bulma: guide/stemming.md
       - Arama: guide/retrieval.md
-      - LangChain ve LlamaIndex: guide/langchain.md
+      - LangChain: guide/langchain.md
+      - LlamaIndex: guide/llamaindex.md
       - Benchmark: guide/benchmark.md
   - API:
       - turkrag.text: api/text.md
