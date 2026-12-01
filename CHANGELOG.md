@@ -8,6 +8,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `load_stopwords()` and a bundled Turkish stopword list (#2).
 - `length_function` on `SentenceChunker` and `ParagraphChunker`, so chunk size can be measured in words or tokens instead of characters (#5).
 - `HybridRetriever(fusion="weighted")` and `weighted_score_fusion`, min-max normalizing retriever scores before applying weights (#9).
+- `SemanticChunker` registered as `semantic`, splitting when neighbouring sentence embeddings fall below a cosine-similarity threshold (#6).
 - `turkrag-bench run --dry-run` prints the selected benchmark cells without loading datasets or models or writing results.
 - `protected_words` parameter to `SnowballStemmer` to preserve specific words without stemming (#19).
 - BM25 stemmer × chunker nDCG@10 pivot table in the rendered leaderboard (#26).
