@@ -3,7 +3,9 @@
   "projectOwner": "AbuzerHarunOzarslan",
   "repoType": "github",
   "repoHost": "https://github.com",
-  "files": ["README.md"],
+  "files": [
+    "README.md"
+  ],
   "imageSize": 100,
   "commit": false,
   "commitConvention": "angular",
@@ -15,7 +17,56 @@
       "name": "Abuzer Harun Özarslan",
       "avatar_url": "https://avatars.githubusercontent.com/AbuzerHarunOzarslan",
       "profile": "https://github.com/AbuzerHarunOzarslan",
-      "contributions": ["code", "maintenance"]
+      "contributions": [
+        "code",
+        "maintenance"
+      ]
+    },
+    {
+      "login": "KingEmma7",
+      "name": "KingEmma7",
+      "avatar_url": "https://avatars.githubusercontent.com/KingEmma7",
+      "profile": "https://github.com/KingEmma7",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Tejas3545",
+      "name": "Tejas3545",
+      "avatar_url": "https://avatars.githubusercontent.com/Tejas3545",
+      "profile": "https://github.com/Tejas3545",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "abhicodes-007",
+      "name": "abhicodes-007",
+      "avatar_url": "https://avatars.githubusercontent.com/abhicodes-007",
+      "profile": "https://github.com/abhicodes-007",
+      "contributions": [
+        "code",
+        "doc"
+      ]
+    },
+    {
+      "login": "hdygxsj",
+      "name": "hdygxsj",
+      "avatar_url": "https://avatars.githubusercontent.com/hdygxsj",
+      "profile": "https://github.com/hdygxsj",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "DesolateYH",
+      "name": "DesolateYH",
+      "avatar_url": "https://avatars.githubusercontent.com/DesolateYH",
+      "profile": "https://github.com/DesolateYH",
+      "contributions": [
+        "code"
+      ]
     }
   ]
 }
