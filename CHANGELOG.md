@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 ### Added
 - `Chunk.to_dict()` and `Chunk.from_dict()` for converting chunks to and from plain dictionaries (#7).
 - `load_stopwords()` and a bundled Turkish stopword list (#2).
@@ -40,5 +42,6 @@ First public release.
 - `bench/FINDINGS.md`: significance-tested findings on TurHistQuAD (24 comparisons, Holm-corrected).
 - Documentation site (MkDocs Material): quickstart, user guide (text, chunking, stemming, retrieval, LangChain/LlamaIndex, benchmark), API reference; example notebook `examples/quickstart.ipynb`; 15 good first issue drafts.
 
-[Unreleased]: https://github.com/AbuzerHarunOzarslan/turkrag/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/AbuzerHarunOzarslan/turkrag/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/AbuzerHarunOzarslan/turkrag/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AbuzerHarunOzarslan/turkrag/releases/tag/v0.1.0

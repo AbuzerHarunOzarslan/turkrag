@@ -4,7 +4,7 @@
 [![PyPI](https://img.shields.io/pypi/v/turkrag.svg)](https://pypi.org/project/turkrag/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#katkıcılar--contributors)
+[![All Contributors](https://img.shields.io/badge/all_contributors-6-orange.svg?style=flat-square)](#katkıcılar--contributors)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Türkçe RAG sistemleri için arama kalitesi katmanı ve uçtan uca benchmark.**
@@ -105,6 +105,11 @@ See the quick start above. Contributions are welcome: [CONTRIBUTING.md](CONTRIBU
   <tbody>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/AbuzerHarunOzarslan"><img src="https://avatars.githubusercontent.com/AbuzerHarunOzarslan?s=100" width="100px;" alt=""/><br /><sub><b>Abuzer Harun Özarslan</b></sub></a><br /><a href="#code-AbuzerHarunOzarslan" title="Code">💻</a> <a href="#maintenance-AbuzerHarunOzarslan" title="Maintenance">🚧</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/KingEmma7"><img src="https://avatars.githubusercontent.com/KingEmma7?s=100" width="100px;" alt=""/><br /><sub><b>KingEmma7</b></sub></a><br /><a href="#code-KingEmma7" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Tejas3545"><img src="https://avatars.githubusercontent.com/Tejas3545?s=100" width="100px;" alt=""/><br /><sub><b>Tejas3545</b></sub></a><br /><a href="#code-Tejas3545" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/abhicodes-007"><img src="https://avatars.githubusercontent.com/abhicodes-007?s=100" width="100px;" alt=""/><br /><sub><b>abhicodes-007</b></sub></a><br /><a href="#code-abhicodes-007" title="Code">💻</a> <a href="#doc-abhicodes-007" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/hdygxsj"><img src="https://avatars.githubusercontent.com/hdygxsj?s=100" width="100px;" alt=""/><br /><sub><b>hdygxsj</b></sub></a><br /><a href="#code-hdygxsj" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/DesolateYH"><img src="https://avatars.githubusercontent.com/DesolateYH?s=100" width="100px;" alt=""/><br /><sub><b>DesolateYH</b></sub></a><br /><a href="#code-DesolateYH" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
