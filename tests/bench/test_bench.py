@@ -2,6 +2,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,7 +10,7 @@ pytest.importorskip("yaml")
 
 from turkrag.bench.cli import main
 from turkrag.bench.config import BenchConfig, ChunkerSpec, ModelSpec, load_config
-from turkrag.bench.datasets import DatasetInfo, RetrievalDataset
+from turkrag.bench.datasets import DatasetInfo, RetrievalDataset, load_dataset
 from turkrag.bench.leaderboard import load_results, render_leaderboard
 from turkrag.bench.metrics import mrr_at_k, ndcg_at_k, recall_at_k
 from turkrag.bench.runner import evaluate, run_grid
@@ -93,6 +94,7 @@ def test_evaluate_maps_chunks_to_documents() -> None:
 def test_repository_config_is_valid() -> None:
     config = load_config(REPO / "bench" / "configs" / "grid.yaml")
     assert "turhistquad" in config.datasets
+    assert "scidocs-tr" in config.datasets
     assert {"bm25", "vector", "hybrid"} == set(config.retrievers)
     assert config.models, "at least one model card"
     for model in config.models:
@@ -260,6 +262,7 @@ def test_cli_dry_run(
         "run",
         "--dry-run",
         "--config", str(REPO / "bench" / "configs" / "grid.yaml"),
+        "--datasets", "turhistquad",
         "--chunkers", "none",
         "--stemmers", "snowball",
         "--retrievers", "bm25,hybrid",
@@ -276,3 +279,39 @@ def test_cli_dry_run(
 
 def test_cli_missing_config(tmp_path: Path) -> None:
     assert main(["list", "--config", str(tmp_path / "nope.yaml")]) == 2
+
+
+def test_scidocs_tr_loader(monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = {
+        "corpus/corpus-00000.parquet": [{"_id": "a", "title": "Title", "text": "Özet"}],
+        "corpus/corpus-00001.parquet": [{"_id": "b", "text": "Diğer"}],
+        "queries/queries-00000.parquet": [{"_id": "q", "text": "Başlık"}],
+        "data/test-00000.parquet": [
+            {"query-id": "q", "corpus-id": "a", "score": 1.0},
+            {"query-id": "q", "corpus-id": "b", "score": 0.0},
+        ],
+    }
+    pinned = "b78658b59f113f65963e070d3f05303bc4faa518"
+
+    def files(repo, *, repo_type, revision):
+        assert repo == "trmteb/scidocs-tr"
+        assert repo_type == "dataset"
+        assert revision == pinned
+        return [*rows, "data/train-00000.parquet"]
+
+    def download(repo, path, **kwargs):
+        assert repo == "trmteb/scidocs-tr"
+        assert kwargs["revision"] == pinned
+        return path
+
+    hub = SimpleNamespace(
+        HfApi=lambda: SimpleNamespace(list_repo_files=files), hf_hub_download=download
+    )
+    parquet = SimpleNamespace(read_table=lambda path: SimpleNamespace(to_pylist=lambda: rows[path]))
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    monkeypatch.setitem(sys.modules, "pyarrow", SimpleNamespace(parquet=parquet))
+    monkeypatch.setitem(sys.modules, "pyarrow.parquet", parquet)
+    ds = load_dataset("scidocs-tr")
+    assert ds.corpus == {"a": "Title Özet", "b": "Diğer"}
+    assert ds.queries == {"q": "Başlık"}
+    assert ds.qrels == {"q": {"a": 1}}
