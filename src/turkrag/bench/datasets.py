@@ -191,8 +191,17 @@ def load_mteb_retrieval(
 
     files = HfApi().list_repo_files(hf_id, repo_type="dataset", revision=revision)
 
+    # TR-MTEB stores shared documents and queries separately from split-specific qrels.
+    prefixes = {config: f"{config}/{split}-" for config in ("corpus", "queries", "qrels")}
+    if hf_id == SCIDOCS_TR_INFO.source:
+        prefixes = {
+            "corpus": "corpus/corpus-",
+            "queries": "queries/queries-",
+            "qrels": f"data/{split}-",
+        }
+
     def _rows(config: str) -> list[dict[str, Any]]:
-        prefix = f"{config}/{split}-"
+        prefix = prefixes[config]
         parts = sorted(f for f in files if f.startswith(prefix) and f.endswith(".parquet"))
         if not parts:
             raise FileNotFoundError(f"No parquet files for {hf_id}:{config}/{split}")
@@ -240,3 +249,29 @@ def load_turhistquad(revision: str | None = None) -> RetrievalDataset:
         The dataset.
     """
     return load_mteb_retrieval("mteb/TurHistQuadRetrieval", TURHISTQUAD_INFO, revision=revision)
+
+
+SCIDOCS_TR_INFO = DatasetInfo(
+    name="scidocs-tr",
+    source="trmteb/scidocs-tr",
+    license="CC-BY-4.0",
+    description="Retrieve cited papers from Turkish paper-title queries (TR-MTEB v1.1).",
+    citation="Cohan et al., SPECTER (ACL 2020); Baysan and Gungor, TR-MTEB (EMNLP Findings 2025).",
+)
+
+
+@register_dataset("scidocs-tr", SCIDOCS_TR_INFO)
+def load_scidocs_tr(revision: str | None = None) -> RetrievalDataset:
+    """Load the Turkish SCIDOCS citation retrieval test set.
+
+    Args:
+        revision: Override the pinned TR-MTEB dataset revision.
+
+    Returns:
+        The full corpus with all positive test judgements.
+    """
+    return load_mteb_retrieval(
+        SCIDOCS_TR_INFO.source,
+        SCIDOCS_TR_INFO,
+        revision=revision or "b78658b59f113f65963e070d3f05303bc4faa518",
+    )

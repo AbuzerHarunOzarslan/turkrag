@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `scidocs-tr` (TR-MTEB scientific citation retrieval, CC BY 4.0) in the benchmark grid (#12).
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
